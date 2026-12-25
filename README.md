@@ -42,6 +42,7 @@ Para cualquier escalador, joven o mayor, que empiece o que tenga experiencia. La
 - **Tu momento de entrenamiento:** en la pantalla Hoy, el avance de la semana, del mesociclo y de la temporada, y un botón «Continuar» que lleva a la siguiente sesión pendiente.
 - **Plan plegable:** mesociclos y semanas como apartados que se abren y se cierran; por defecto se abre el actual y la app recuerda lo que abres.
 - **Reloj a pantalla completa:** amarillo en la preparación, rojo en el trabajo y verde en el descanso, con pitidos. La preparación se elige en 0, 3, 5 o 10 segundos.
+- **Cuatro interfaces a elegir:** en Perfil, cada escalador elige entre Viva (colorida y juvenil), Formal (grises, negros y azules), Primavera (colores pastel) y Moderna (neutra, con botones sobrios). La elección se guarda en su perfil y en el dispositivo.
 - **Fuentes y referencias:** desde Ayuda, la lista de todos los artículos y páginas web en los que se basa la app, con sus enlaces.
 - **Panel de administrador:** el entrenador ve a todos los escaladores, sus valoraciones y molestias. Puede forzar la fase de cada uno, ajustar su volumen y dejarle una nota.
 
