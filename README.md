@@ -37,6 +37,12 @@ Para cualquier escalador, joven o mayor, que empiece o que tenga experiencia. La
   - Biblioteca de 40 ejercicios con buscador.
   - Explicación de cada ejercicio: para qué sirve, paso a paso, claves y errores frecuentes.
   - Dibujos de cada paso (117 viñetas).
+- **Diseño sencillo y con colores por función:** naranja para Hoy, azul para el Plan, verde para el Progreso, morado para el Historial, rosa para el Perfil y amarillo para la Ayuda.
+- **Registro en dos pasos:** crear la cuenta (nombre, correo y contraseña de al menos 8 caracteres, repetida) y, al entrar por primera vez, un asistente de 3 pantallas (quién eres, tu nivel y tu semana).
+- **Tu momento de entrenamiento:** en la pantalla Hoy, el avance de la semana, del mesociclo y de la temporada, y un botón «Continuar» que lleva a la siguiente sesión pendiente.
+- **Plan plegable:** mesociclos y semanas como apartados que se abren y se cierran; por defecto se abre el actual y la app recuerda lo que abres.
+- **Reloj a pantalla completa:** amarillo en la preparación, rojo en el trabajo y verde en el descanso, con pitidos. La preparación se elige en 0, 3, 5 o 10 segundos.
+- **Fuentes y referencias:** desde Ayuda, la lista de todos los artículos y páginas web en los que se basa la app, con sus enlaces.
 - **Panel de administrador:** el entrenador ve a todos los escaladores, sus valoraciones y molestias. Puede forzar la fase de cada uno, ajustar su volumen y dejarle una nota.
 
 ## Tecnología
