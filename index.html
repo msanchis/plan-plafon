@@ -331,18 +331,18 @@ function hangDays(p,d){const f=F(p);if(!f.fingers)return[];const {out,ph}=weekPl
  return ch}
 function hangX(p,f,ph,w,S){const wk=w%4,kg=+((p.hang||{}).kg||0),rg=f.teen?'regleta de 20 mm o más':'regleta de 18 mm';
  if(ph=='descarga')return X('Intermitentes en multipresa','Suave, al 60 % de tu fuerza máxima: 10 s colgado y 6 s de descanso, 12 repeticiones en una sola serie. Quita peso con los pies si hace falta.',{w:10,r:6,reps:12,sets:1,sr:0},'Devise 2022 (60 %)');
- if(f.old)return X('Suspensiones máximas','8 s en semiarqueo con carga alta pero lejos del fallo (te quedan 2-3 s). '+S(3)+' series con 3-4 min de descanso. Poco volumen: termina antes de notar fatiga.',{w:8,r:210,reps:S(3),sets:1,sr:0},'Paso Clave (veteranos); López-Rivera 2019');
+ if(f.old)return X('Suspensiones máximas','10 s en semiarqueo, con los brazos casi estirados y carga alta pero lejos del fallo (te quedan 2-3 s). '+S(3)+' series con 3 min de descanso; alárgalo a 4 min si lo necesitas. Poco volumen: termina antes de notar fatiga.',{w:10,r:180,reps:S(3),sets:1,sr:0},'Paso Clave (veteranos); López-Rivera 2019');
  if(ph=='fuerza'){const n=[3,4,5][Math.min(wk,2)];return X('Suspensiones máximas','10 s en '+rg+', semiarqueo, con una carga que aguantarías unos 13 s (margen de 3 s). '+n+' series con 3 min entre series.'+(f.teen?' Sin lastre: si te sobra, usa una regleta algo más pequeña, nunca menor de 20 mm.':' Lastre actual: '+fmtKg(kg)+'. Si completas todas las series, la app sube 1,25 kg para la próxima.'),{w:10,r:180,reps:n,sets:1,sr:0},f.teen?'López-Rivera 2019; Paso Clave (adolescentes)':'López-Rivera 2019; Mundry 2021')}
  if(ph=='base'){const n=wk==0?4:5;return X('Intermitentes en multipresa','10 s colgado y 5 s de descanso, '+n+' repeticiones por serie; '+S(3)+' series con 1 min entre series. Elige la '+(f.teen?'regleta (20 mm o más)':'regleta')+' para que la última repetición quede casi al fallo.',{w:10,r:5,reps:n,sets:S(3),sr:60},'López-Rivera 2019')}
  return X('Intermitentes en multipresa','Al 80 % de tu fuerza máxima: 10 s colgado y 6 s de descanso, hasta 12 repeticiones; 3 series con 8 min entre series. Para la serie si pierdes la postura.'+(f.teen?' Sin lastre y en regleta de 20 mm o más.':''),{w:10,r:6,reps:12,sets:3,sr:480},'Devise 2022 (80 %)')}
 function build(p,t,date){const f=F(p),w=weekN(p,date),v=vol(p,t,w),S=x=>Math.max(1,Math.round(x*v)),M=x=>Math.max(5,Math.round(x*v/5)*5);
  const H=hangDays(p,date).includes(dow(date))?hangX(p,f,phase(p,w),w,S):null;
- const warm=[X('Movilidad articular',f.old?'Calentamiento largo y gradual: muñecas, hombros, columna torácica y cadera.':'Muñecas, hombros, cadera y columna.',{min:f.old?12:6}),
+ const warm=[X('Movilidad articular',(f.old?'Calentamiento largo y gradual. ':'')+'Círculos de muñecas, hombros, cadera y tobillos.',{min:f.old?12:6}),
   X('Ángel y demonio','2 series de 10 repeticiones lentas.',null),
   X('La rana','5 veces por lado; mantén 3 s arriba.',null),
   X('Escalada fácil progresiva','Bloques o vías de '+gr(p,-5,-3,t)+' subiendo la dificultad poco a poco.',{min:f.old?15:10})];
- if(H)warm.push(X('Suspensiones de activación','5 suspensiones de 7 s, de muy suaves a moderadas.',{w:7,r:53,reps:5,sets:1,sr:0}));
- const cool=[X('Vuelta a la calma y movilidad',f.old?'Hombros, torácica y cadera. Termina antes de estar muy fatigado.':'Estiramientos suaves de antebrazos, hombros y cadera.',{min:f.old?10:8})];
+ if(H)warm.push(X('Suspensiones de activación','4 suspensiones de 10 s (entre 3 y 5) con los pies apoyados y 20 s de descanso, de muy suaves a moderadas.',{w:10,r:20,reps:4,sets:1,sr:0}));
+ const cool=[X('Vuelta a la calma y movilidad','Estiramientos suaves de antebrazos, hombros y espalda, y respira con calma.'+(f.old?' Termina antes de estar muy fatigado.':''),{min:f.old?10:8})];
  let main=[],comp=[],focus='';
  const anta=[X('Flexiones o fondos',S(3)+' series de 10-15 repeticiones, lejos del fallo.',{w:40,r:90,reps:S(3),sets:1,sr:0}),
   X('Rotadores externos con goma',S(2)+' × 15 por brazo.',null),X('Extensores de dedos con goma',S(2)+' × 20.',null),
@@ -353,13 +353,13 @@ function build(p,t,date){const f=F(p),w=weekN(p,date),v=vol(p,t,w),S=x=>Math.max
    f.lvl>=1?X('Lectura y a vista','4 bloques nuevos de '+gr(p,-2,-1,t)+': lee la secuencia y prueba una sola vez.',{min:M(15)}):X('Bloques con pies marcados','Solo puedes usar los pies que te marque tu compañero o el color elegido.',{min:M(10)})];
   comp=f.old?[anta[3]]:[anta[1],anta[3]]}
  else if(t=='fue'){focus=f.fingers?'Fuerza máxima de dedos y tracción, con descansos completos.':'Fuerza de tracción sin trabajo específico de dedos.';
-  main.push(X('Bloques al límite','En '+f.wall+': '+S(4)+' bloques de '+gr(p,-1,0,t)+', 3-4 intentos de calidad cada uno. Descansa 3 min entre intentos.'+(f.old?' Destrepa en lugar de saltar.':''),{min:M(30)}));
-  if(f.eq.barra)main.push(X(f.lvl>=2&&!f.teen&&f.eq.pesas&&!f.old?'Dominadas lastradas':'Dominadas',S(4)+' series de 3-5 repeticiones limpias, lejos del fallo.'+(f.teen?' Sin lastre.':''),{w:20,r:150,reps:S(4),sets:1,sr:0}));
+  main.push(X('Bloques al límite','En '+f.wall+': '+S(4)+' bloques de '+gr(p,-1,0,t)+', 3-4 intentos de calidad cada uno. Descansa 3 min entre intentos.'+(f.old?' Destrepa un poco antes de soltarte y cae de pie.':''),{min:M(30)}));
+  if(f.eq.barra)main.push(X(f.lvl>=2&&!f.teen&&f.eq.pesas&&!f.old?'Dominadas lastradas':'Dominadas',S(4)+' series de 3-5 repeticiones limpias, lejos del fallo: hombros abajo antes de tirar y baja en 2 s.'+(f.teen?' Sin lastre.':''),{w:20,r:150,reps:S(4),sets:1,sr:0}));
   comp=[anta[0],anta[1]]}
  else if(t=='pot'){focus='Velocidad e intención explosiva, siempre fresco.';
-  if(f.campus)main.push(X('Campus board','Escaleras 1-3-5 / 1-4-7 en regletas grandes. Para si pierdes velocidad.',{w:8,r:180,reps:S(6),sets:1,sr:0}));
+  if(f.campus)main.push(X('Campus board','Sin pies, escaleras 1-3-5 en regletas grandes. Para si pierdes velocidad.',{w:8,r:180,reps:S(6),sets:1,sr:0}));
   else if(f.old)main.push(X('Tracción explosiva ligera','Dominadas con goma o carga del 30-60 %, subir lo más rápido posible. Series cortas (clúster), nunca al fallo. Sin campus.',{w:15,r:120,reps:S(5),sets:1,sr:0}));
-  main.push(X(f.old?'Búlder con movimientos explosivos controlados':'Búlder dinámico',(f.eq.tabla&&!f.old?'En la tabla: ':'En '+f.wall+': ')+S(5)+' bloques de '+gr(p,-1,0,t)+' con lanzamientos a presas buenas.'+(f.old?' Evita caídas altas: destrepa.':''),{min:M(30)}));
+  main.push(X(f.old?'Búlder con movimientos explosivos controlados':'Búlder dinámico',(f.eq.tabla&&!f.old?'En la tabla: ':'En '+f.wall+': ')+S(5)+' bloques de '+gr(p,-1,0,t)+(f.old?' con movimientos cortos y rápidos a presas buenas.':' con lanzamientos a presas buenas.')+(f.old?' Evita caídas altas: destrepa.':''),{min:M(30)}));
   comp=[anta[3],anta[1]]}
  else if(t=='res'){focus=f.teen||f.lvl==0?'Resistencia aeróbica, sin acabar “reventado”.':'Aguantar el bombeo y recuperar en movimiento.';
   if(f.teen||f.lvl==0||f.old)main.push(X('Continuidad (ARC)','Escalar sin parar en '+(f.eq.cuerda?'vías de cuerda':f.wall)+' de '+gr(p,-4,-3,t)+'. Bombeo leve, puedes hablar.',{w:M(10)*60,r:180,reps:2,sets:1,sr:0}));
@@ -368,7 +368,7 @@ function build(p,t,date){const f=F(p),w=weekN(p,date),v=vol(p,t,w),S=x=>Math.max
  else if(t=='gen'){focus='Equilibrar el cuerpo para prevenir lesiones.';
   main=[anta[0],X('Press de hombro o empuje vertical',(f.teen?'Cargas ligeras: muchas repeticiones sin esfuerzo excesivo. ':'')+S(3)+' × 10-12.',null),X('Sentadilla o puente de glúteo',S(3)+' × 12.',null),anta[1],anta[2],X('Elevaciones de piernas colgado',S(3)+' × 6-10.',null)];
   comp=[anta[3]]}
- else if(t=='mov'){focus='Recuperación activa.';main=[X('Movilidad de hombros, torácica y cadera','Sin prisa; puede ser una clase de yoga.',{min:20}),X('Cardio ligero','Caminar rápido, bici o elíptica: ritmo cómodo.',{min:25}),X('Escalada muy fácil','Opcional: vías o bloques de '+gr(p,-5,-4,t)+'.',{min:15})]}
+ else if(t=='mov'){focus='Recuperación activa.';main=[X('Movilidad de hombros, torácica y cadera','Círculos de brazo, giro torácico a cuatro patas, zancada baja y equilibrio. Sin prisa; también vale una clase de yoga.',{min:20}),X('Cardio ligero','5 bloques de 5 min a ritmo cómodo: trote suave, rodillas arriba, comba o saltos de tijera (o caminar rápido, bici o elíptica).',{w:300,r:30,reps:5,sets:1,sr:0}),X('Escalada muy fácil','Opcional: vías o bloques de '+gr(p,-5,-4,t)+'.',{min:15})]}
  else if(t=='jue'){focus='Divertirse moviéndose: coordinación, equilibrio y técnica.';
   main=[X('El suelo es lava','Travesía por el muro sin tocar el suelo, con presas grandes.',{min:10}),X('Twister en el muro','El compañero dice color y extremidad. Movimientos estáticos.',{min:10}),X('Aprender a caer','Saltos desde poca altura a la colchoneta, rodando. Pocas repeticiones.',{min:5}),X('Juegos de equilibrio y saltos','Comba, pata coja, caminar sobre una línea.',{min:10})];
   comp=[X('Fuerza con el propio cuerpo','Juego de animales: oso, cangrejo, rana.',{min:8})]}
@@ -377,7 +377,7 @@ function build(p,t,date){const f=F(p),w=weekN(p,date),v=vol(p,t,w),S=x=>Math.max
  else if(t=='roca'){focus='Disfrutar y aplicar en roca lo trabajado.';
   main=f.kid?[X('Escalada en roca lúdica','Siempre supervisados. Vías fáciles y variadas.',{min:60})]:
    [X('Calentamiento en vías fáciles','2-3 vías de '+gr(p,-4,-3,t)+'.',{min:30}),
-    f.lvl==0?X('Volumen y variedad','Muchas vías distintas de '+gr(p,-3,-1,t)+'. La roca es tu mejor profesor.',{min:90}):X('A vista y proyecto','A vista en '+gr(p,-2,-1,t)+'; luego pegues a un proyecto de '+gr(p,0,1,t)+'.'+(f.old?' Prefiere cuerda y caídas controladas.':''),{min:120})];
+    f.lvl==0?X('Volumen y variedad','Muchas vías distintas de '+gr(p,-3,-1,t)+'. La roca es tu mejor profesor.',{min:90}):X('A vista y proyecto','A vista en '+gr(p,-2,-1,t)+'; luego pegues a un proyecto de '+gr(p,0,1,t)+', ensayando por secciones y descansando 20-30 min entre pegues.'+(f.old?' Prefiere cuerda y caídas controladas.':''),{min:120})];
   return{t,focus,blocks:[['Plan del día',main]]}}
  if(H){main.unshift(H);if(!['fue','res'].includes(t))focus+=' Empieza con la multipresa y descansa 15 min antes de escalar.'}
  return{t,focus,blocks:[['Calentamiento',warm],['Parte principal',main],['Complementario',comp],['Vuelta a la calma',cool]].filter(b=>b[1].length)}}
@@ -442,12 +442,12 @@ const BLK={'Calentamiento':'Sube pulsaciones y temperatura, y prepara tendones y
 'Vuelta a la calma':'Baja pulsaciones y recupera rango de movimiento. Es buen momento para apuntar cómo te has sentido.',
 'Plan del día':'Día en la roca: aplica lo entrenado y disfruta. Calienta siempre en vías fáciles antes de apretar.'};
 const EXD={
-'Movilidad articular':['Preparar las articulaciones que más sufren al escalar.','Círculos de muñecas en ambos sentidos, 10 cada lado|Rotaciones de hombros y brazos, adelante y atrás|Gato-camello y rotaciones de columna torácica|Círculos de cadera y aperturas de rodilla','Movimientos amplios y lentos|Sin dolor; poco a poco aumenta el rango','Ir con prisas|Saltártelo porque “ya calentaré escalando”'],
+'Movilidad articular':['Preparar las articulaciones que más sufren al escalar.','Círculos de muñecas en ambos sentidos, 10 por lado|Círculos de hombros con los brazos estirados, adelante y atrás|Círculos de cadera con las manos en la cintura|Círculos de tobillo con la punta del pie apoyada','Movimientos amplios y lentos|Sin dolor; poco a poco aumenta el rango','Ir con prisas|Saltártelo porque “ya calentaré escalando”'],
 'Ángel y demonio':['Activar espalda, hombros y lumbares, y ganar movilidad de hombro antes de escalar.','Túmbate boca abajo con los brazos estirados junto al cuerpo y las manos a la altura del culo|Levanta un poco los pies y la cabeza del suelo y mantenlos así todo el ejercicio|Con los brazos estirados y sin tocar el suelo, llévalos por los lados hasta coger las manos por delante de la cabeza|Vuelve por el mismo camino, con los brazos estirados, hasta que las manos lleguen a la altura del culo','Movimiento lento y continuo|Mira al suelo para no forzar el cuello|Los brazos siempre estirados','Levantar mucho el pecho y arquear la zona lumbar|Doblar los codos|Apoyar los brazos en el suelo durante el recorrido'],
 'La rana':['Abrir la cadera, movilizar tobillos y girar la columna torácica.','De pie, con los pies abiertos a la anchura de los hombros|Baja el culo lo más cerca posible del suelo con la planta del pie entera apoyada|Coge los dos talones con las dos manos, sin levantarlos del suelo|Suelta una mano y súbela hasta tener el brazo estirado, girando el pecho para mirar hacia arriba; alterna los lados','Talones siempre en el suelo|Sigue la mano con la mirada|Respira mientras giras','Levantar los talones|Encorvar la espalda sin girar el pecho|Rebotar en la postura'],
 'Escalada fácil progresiva':['Calentamiento específico: el cuerpo aprende a escalar antes de exigirle.','Empieza 3-4 grados por debajo de tu nivel|Sube un poco la dificultad cada 2-3 bloques o vías|Usa presas grandes al principio y regletas al final','Respira tranquilo y busca fluidez|Debes acabar con sensación de estar listo, no cansado','Probar el proyecto en el segundo bloque|Acabar bombeado el calentamiento'],
-'Suspensiones de activación':['Preparar dedos y poleas antes del trabajo de fuerza.','Cuelga de un canto cómodo con brazos semiflexionados y hombros activos|Haz 5 suspensiones de 7 s con 53 s de descanso|Empieza muy suave (pies apoyados) y llega a intensidad moderada','Agarre en semiarqueo o extendido, nunca arqueo cerrado|Hombros lejos de las orejas','Llegar al máximo en el calentamiento'],
-'Vuelta a la calma y movilidad':['Recuperar y mantener la movilidad.','Estira antebrazos: flexores y extensores, 30 s cada uno|Pecho y hombros contra la pared|Apertura de cadera (rana o mariposa)|Respiración lenta 1-2 min','Estiramientos suaves, sin rebotes','Estirar fuerte justo tras una sesión muy intensa'],
+'Suspensiones de activación':['Preparar dedos y poleas antes del trabajo de fuerza.','Pon los pies en una caja o en el suelo y coge un canto grande|Carga parte del peso en las manos, con los hombros activos y los brazos casi estirados|Mantén 10 s|Suelta, sacude las manos y descansa 20 s; repite 3-5 veces subiendo un poco la carga','Agarre en semiarqueo o extendido, nunca arqueo cerrado|Hombros lejos de las orejas','Llegar al máximo en el calentamiento'],
+'Vuelta a la calma y movilidad':['Recuperar y mantener la movilidad.','Antebrazos: brazo estirado, dedos hacia abajo y tira suave con la otra mano, 30 s|Hombros: cruza el brazo sobre el pecho, 30 s por lado|Espalda: postura del niño con los brazos estirados al frente|Sentado, respira despacio 1-2 min','Estiramientos suaves, sin rebotes','Estirar fuerte justo tras una sesión muy intensa'],
 'Flexiones o fondos':['Fortalecer empuje para compensar la tracción de la escalada.','Manos a la anchura de los hombros, cuerpo en línea|Baja controlando 2-3 s hasta casi tocar el suelo|Empuja sin bloquear codos de golpe|Facilita apoyando rodillas o en una superficie elevada','Escápulas que se mueven: se juntan al bajar y se separan al subir|Para con 2-3 repeticiones en reserva','Hundir la cadera|Codos muy abiertos'],
 'Rotadores externos con goma':['Proteger el hombro, muy cargado en escalada.','Codo pegado al costado a 90°|Sujeta la goma y gira el antebrazo hacia fuera|Vuelve despacio, 15 repeticiones por brazo','Movimiento lento y controlado|Goma suave','Separar el codo del cuerpo|Usar demasiada resistencia'],
 'Extensores de dedos con goma':['Equilibrar los flexores de los dedos y prevenir codo de escalador.','Coloca una goma alrededor de los dedos estirados|Abre la mano al máximo, mantén 1 s y cierra despacio|20 repeticiones','Controla la vuelta','Hacerlo deprisa sin control'],
@@ -470,8 +470,8 @@ const EXD={
 'Press de hombro o empuje vertical':['Fortalecer el empuje por encima de la cabeza.','De pie con mancuernas a la altura de los hombros|Empuja hacia arriba sin arquear la espalda|Baja controlando','Core firme|Peso ligero-moderado','Arquear la zona lumbar'],
 'Sentadilla o puente de glúteo':['Piernas y glúteos fuertes para empujar con los pies.','Sentadilla: pies a la anchura de los hombros, baja como para sentarte, rodillas en línea con los pies|Puente: tumbado, eleva la cadera apretando glúteos','Talones apoyados|Controla la bajada','Rodillas hacia dentro'],
 'Elevaciones de piernas colgado':['Core en suspensión, muy útil en desplomes.','Cuelga de la barra con hombros activos|Sube rodillas (o piernas estiradas si puedes) sin balanceo|Baja despacio','Controla el balanceo','Usar impulso'],
-'Movilidad de hombros, torácica y cadera':['Mantener rango de movimiento, clave con la edad.','Rotaciones torácicas tumbado de lado|Dislocaciones con palo o goma|Paloma y rana para la cadera|Mantén cada postura 30-60 s','Constancia mejor que intensidad','Forzar con dolor'],
-'Cardio ligero':['Recuperación activa y salud cardiovascular.','Camina rápido, pedalea o usa la elíptica|Ritmo en el que puedas hablar','Hazlo sin presión','Convertirlo en una sesión dura'],
+'Movilidad de hombros, torácica y cadera':['Mantener rango de movimiento, clave con la edad.','Círculos lentos de brazo, adelante y atrás|A cuatro patas, gira el pecho y abre un brazo hacia el techo|Zancada baja con las manos en el suelo|De pie, lleva una rodilla al pecho y mantén el equilibrio; 30-60 s cada postura','Constancia mejor que intensidad','Forzar con dolor'],
+'Cardio ligero':['Recuperación activa y salud cardiovascular.','Bloques de 5 min: trote suave, rodillas arriba, comba o saltos de tijera|Vale también caminar rápido, bici o elíptica|Ritmo en el que puedas hablar','Hazlo sin presión','Convertirlo en una sesión dura'],
 'Escalada muy fácil':['Moverte sin cargar, por placer y técnica.','Vías o bloques muy por debajo de tu grado|Centrado en pies y respiración','Disfruta','Acabar apretando'],
 'El suelo es lava':['Coordinación y resistencia jugando.','Travesía por el muro sin tocar el suelo|Si alguien toca el suelo vuelve a empezar','Presas grandes|Turnos cortos','Saltar desde alto'],
 'Twister en el muro':['Equilibrio y lectura de presas.','Un compañero dice un color y una extremidad|El escalador mueve solo esa extremidad a una presa de ese color','Movimientos estáticos','Estirarse en posiciones forzadas mucho tiempo'],
@@ -562,7 +562,56 @@ const FIGOF={'Movilidad articular':'mov','Ángel y demonio':'angel','La rana':'r
 FG.angel=()=>ST['Ángel y demonio'][2]();FG.rana=()=>ST['La rana'][3]();
 /* Animaciones generadas con Gemini: img/ej/NN.gif, NN = número del ejercicio (orden de GROUPS). Añade el número aquí al subir cada GIF. */
 const IMG_EJ=new Set(Array.from({length:42},(_,i)=>i+1));
-const ejNum=n=>GROUPS.flatMap(g=>g[1]).indexOf(n)+1;
+const GIF_ORDER=['Movilidad articular','Escalada fácil progresiva','Suspensiones de activación','Vuelta a la calma y movilidad','Movilidad de hombros, torácica y cadera','Cardio ligero','Ángel y demonio','La rana',
+ 'Pies silenciosos','Repetir y pulir','Lectura y a vista','Bloques con pies marcados','Escalada muy fácil','Escalada técnica fácil',
+ 'Suspensiones máximas','Bloques al límite','Dominadas','Dominadas lastradas','Campus board','Tracción explosiva ligera','Búlder dinámico','Búlder con movimientos explosivos controlados','Pocos bloques de tu grado',
+ 'Continuidad (ARC)','4×4','Intermitentes en multipresa','Flexiones o fondos','Rotadores externos con goma','Extensores de dedos con goma','Plancha frontal','Press de hombro o empuje vertical','Sentadilla o puente de glúteo','Elevaciones de piernas colgado',
+ 'El suelo es lava','Twister en el muro','Aprender a caer','Juegos de equilibrio y saltos','Fuerza con el propio cuerpo','Escalada en roca lúdica','Calentamiento en vías fáciles','Volumen y variedad','A vista y proyecto'];
+const ejNum=n=>GIF_ORDER.indexOf(n)+1;
+/* Lo que se ve en cada fotograma del GIF, en orden */
+const GFR={
+'Movilidad articular':['Círculos de muñecas','Círculos de hombros con los brazos estirados','Círculos de cadera con las manos en la cintura','Círculos de tobillo con la punta del pie apoyada'],
+'Escalada fácil progresiva':['Empieza abajo en presas grandes: muy fácil','A media altura, con los brazos estirados','Más arriba, en presas algo más pequeñas: sube poco a poco','Arriba, relajada: 10-15 min en total'],
+'Suspensiones de activación':['Manos en un canto grande y pies apoyados en la caja','Carga parte del peso en las manos, con los hombros activos','Mantén 10 s','Suelta y sacude las manos: descanso de 20 s; repite 3-5 veces'],
+'Vuelta a la calma y movilidad':['Estira los antebrazos con el brazo estirado y los dedos hacia abajo','Estira el hombro con el brazo cruzado sobre el pecho','Estira la espalda en la postura del niño','Sentada, respira con calma'],
+'Movilidad de hombros, torácica y cadera':['Círculos lentos de brazo para los hombros','A cuatro patas, gira el pecho y abre un brazo hacia el techo','Zancada baja con las manos en el suelo para la cadera','De pie, rodilla al pecho para el equilibrio'],
+'Cardio ligero':['Trote suave','Rodillas arriba','Comba','Saltos de tijera; bloques de 5 min con respiración cómoda'],
+'Ángel y demonio':['Boca abajo, levanta un poco los pies y la cabeza','Lleva los brazos estirados por los lados hacia la cabeza','Junta las manos por delante de la cabeza','Vuelve con los brazos estirados hasta la altura del culo; 10 veces'],
+'La rana':['De pie, pies a la anchura de los hombros','Baja el culo con la planta entera en el suelo','Coge los dos talones con las manos','Sube un brazo estirado girando el pecho; alterna lados'],
+'Pies silenciosos':['Mira la presa de pie','El pie se acerca despacio','Apoya la punta sin ruido','Carga el peso y sube la mano sin recolocar el pie'],
+'Repetir y pulir':['Primer intento: te paras a media altura','En el suelo, busca la secuencia','Tercer intento: fluido, con la cadera pegada','Arriba con un movimiento eficiente'],
+'Lectura y a vista':['Desde el suelo, lee el bloque antes de empezar','Visualiza los movimientos con las manos','Escalando, llegas a la presa 3','Arriba en un solo intento'],
+'Bloques con pies marcados':['El compañero te marca qué pies puedes usar','Pie en la primera presa marcada','Pasas por encima de la presa no marcada sin pisarla','Pie en la segunda presa marcada, en equilibrio antes de mover la mano'],
+'Escalada muy fácil':['Empieza relajada','Sube con los brazos estirados: muy fácil','A media altura, respira','Arriba, sin bombeo'],
+'Escalada técnica fácil':['Cadera girada y brazo estirado: pies y fluidez','Pie preciso en una presa pequeña','Gira la cadera para llegar más lejos','Estable, con el peso en los pies: sin apretar'],
+'Suspensiones máximas':['Ponte lastre si hace falta','Cuelga con los brazos casi estirados, en semiarqueo','Aguanta 10 s dejando 2-3 s de margen','Descansa 3 min'],
+'Bloques al límite':['Lee un bloque de tu grado','Movimiento intenso a una presa pequeña','Cae de pie con las rodillas flexionadas','Descansa 3 min: pocos intentos y de calidad'],
+'Dominadas':['Agarre a la anchura de los hombros','Baja los hombros antes de doblar los codos','Barbilla por encima de la barra','Baja despacio, en 2 s'],
+'Dominadas lastradas':['Colgada con el lastre','Subiendo recta, sin balanceo','Barbilla por encima de la barra','Baja controlando: 3-5 repeticiones limpias'],
+'Campus board':['Las dos manos en el listón 1, sin pies','La mano derecha se lanza al 3','La izquierda se lanza al 5','Manos en 3 y 5: para si pierdes velocidad'],
+'Tracción explosiva ligera':['Colgada sobre la goma de ayuda','Sube lo más rápido posible','Barbilla por encima de la barra','Baja lenta, lejos del fallo'],
+'Búlder dinámico':['Carga con las piernas mirando la presa','Empuja con las piernas','En el aire hacia la presa','Recibe con el brazo semiflexionado'],
+'Búlder con movimientos explosivos controlados':['Pequeña carga en una presa buena','Movimiento corto y rápido','Arriba, estable','Destrepa en vez de saltar'],
+'Pocos bloques de tu grado':['Elige 2-3 bloques','Escala el primero','Arriba en un solo intento','Descanso completo'],
+'Continuidad (ARC)':['Travesía sin parar: 10 min','Sigue avanzando por el muro','Ritmo en el que puedes hablar','Bombeo leve en los antebrazos'],
+'4×4':['Escala el bloque 1','Pasa al 2 sin descansar','Termina el bloque 4','Descansa 4 min; 4 rondas'],
+'Intermitentes en multipresa':['Cuelga 10 s','Suelta 5-6 s','Vuelve a colgar: 4-12 repeticiones','Descansa: la última repetición, casi al fallo'],
+'Flexiones o fondos':['Arriba, con el cuerpo en línea','Baja en 2-3 s','Pecho cerca del suelo','Sube; más fácil con las rodillas apoyadas'],
+'Rotadores externos con goma':['Codo pegado y doblado a 90°','Gira el antebrazo hacia fuera','Giro completo sin despegar el codo','Vuelve despacio: 15 por brazo'],
+'Extensores de dedos con goma':['Goma alrededor de los dedos juntos','Abre los dedos','Mano abierta: mantén 1 s','Cierra despacio: 20 repeticiones'],
+'Plancha frontal':['Codos bajo los hombros','Plancha con el cuerpo en línea','Así no: cadera hundida','Aguanta 30-45 s'],
+'Press de hombro o empuje vertical':['Mancuernas a la altura de los hombros','Empuja hacia arriba','Brazos arriba con la espalda recta','Baja despacio: 10-12 repeticiones'],
+'Sentadilla o puente de glúteo':['De pie','Baja con la cadera atrás y los talones apoyados','Muslos casi paralelos al suelo','Variante: puente de glúteo'],
+'Elevaciones de piernas colgado':['Colgada sin balanceo','Sube las rodillas','Piernas en L (o rodillas al pecho)','Baja despacio'],
+'El suelo es lava':['¡El suelo es lava!','Avanza en travesía','Cruza las manos','Llega al final'],
+'Twister en el muro':['El compañero dice: pie izquierdo, verde','El pie va a una presa verde','El compañero dice: mano derecha, azul','La mano coge una presa azul'],
+'Aprender a caer':['Suelta desde poca altura','Cae con los pies primero','Agáchate con los brazos recogidos','Rueda hacia atrás con la espalda redonda'],
+'Juegos de equilibrio y saltos':['Pata coja','Camina sobre una línea','Pequeño salto','Aterriza suave'],
+'Fuerza con el propio cuerpo':['Camina como un oso','Como un cangrejo','Rana agachada','Salto de rana'],
+'Escalada en roca lúdica':['El adulto revisa el nudo: siempre con un adulto','Empieza a subir asegurado','A media altura, disfrutando','Arriba de una vía fácil'],
+'Calentamiento en vías fáciles':['Revisa el nudo y el material','Empieza una vía fácil','Chapa la cuerda','Arriba: 2-3 vías, cada una algo más difícil'],
+'Volumen y variedad':['Placa','Vertical','Desplome','Muchas vías distintas'],
+'A vista y proyecto':['Lee la vía desde el suelo','Escálala a vista','En el proyecto, ensaya por secciones','Descansa 20-30 min entre pegues']};
 const gifOf=n=>{const k=ejNum(n);return k&&IMG_EJ.has(k)?`img/ej/${String(k).padStart(2,'0')}.gif`:''};
 const gifTag=(n,c)=>`<img class="${c}" src="${gifOf(n)}" alt="Animación del ejercicio: ${esc(n)}" loading="lazy" width="640" height="480">`;
 const pic=n=>gifOf(n)?gifTag(n,'pic gif'):FIGOF[n]?`<svg class="pic" viewBox="0 0 160 120" role="img" aria-label="Dibujo: ${esc(n)}">${FG[FIGOF[n]]()}</svg>`:'';
@@ -808,7 +857,7 @@ const ST={
  ()=>ROCKBG+`<path d="M80 112L84 70" stroke="var(--acc2)" stroke-width="3"/><path d="M84 70L90 40" stroke="var(--acc)" stroke-width="3" stroke-dasharray="5 4"/><path d="M90 40L94 12" stroke="var(--acc2)" stroke-width="3"/>`+T2(122,56,'sección')+CLK(36,52,'20-30 min'),
  ()=>FG.rock()+T2(30,30,'fácil','start')+OK(130,100)]
 };
-const vigHTML=n=>{const e=EXD[n],st=ST[n],g=gifOf(n);if(!e||(!st&&!g))return'';if(g)return`<figure class="anim">${gifTag(n,'gif')}</figure><ol class="vsteps">${e[1].split('|').map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;return`<div class="vig">${e[1].split('|').map((t,i)=>`<figure>${st[i]?`<svg viewBox="0 0 160 120" role="img" aria-label="Paso ${i+1}">${st[i]()}</svg>`:''}<figcaption><b>${i+1}</b> ${esc(t)}</figcaption></figure>`).join('')}</div>`};
+const vigHTML=n=>{const e=EXD[n],st=ST[n],g=gifOf(n);if(!e||(!st&&!g))return'';if(g)return`<figure class="anim">${gifTag(n,'gif')}</figure><ol class="vsteps" aria-label="Qué se ve en cada fotograma">${(GFR[n]||e[1].split('|')).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;return`<div class="vig">${e[1].split('|').map((t,i)=>`<figure>${st[i]?`<svg viewBox="0 0 160 120" role="img" aria-label="Paso ${i+1}">${st[i]()}</svg>`:''}<figcaption><b>${i+1}</b> ${esc(t)}</figcaption></figure>`).join('')}</div>`};
 
 /* --- views --- */
 const dose=t=>!t?'':t.min?t.min+' min':(t.sets>1?t.sets+' series × ':'')+t.reps+' × '+(t.w>=60?fmt(t.w):t.w+' s')+' · descanso '+fmt(t.r);
