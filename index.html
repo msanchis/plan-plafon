@@ -206,6 +206,8 @@ button:active:not(:disabled){transform:translateY(1px)}
 #temaM .card h2{margin-bottom:4px}
 .temas.mini{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.temas.mini span{padding:8px 4px;text-align:center;font-size:13px}.temas.mini span i{width:12px;height:12px;margin:0 1px 4px}.temas.mini small{display:none}
 .lpick{margin-top:4px}
+img.gif{display:block;width:100%;height:auto;border-radius:var(--r3);background:#fff}img.pic.gif{max-width:320px;margin:0 auto 6px}.anim{margin:10px 0 0;border:2px solid var(--line);border-radius:var(--r3);overflow:hidden;background:#fff}.vsteps{margin:10px 0 0;padding-left:22px}
+.tempo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}.tempo label{margin:0 0 6px}.tempo select{width:auto;min-width:150px}
 @media(max-width:430px){.top .tbtn span{display:none}.top .tbtn{padding:10px 12px}}.lpick h3{font-size:16px;margin-bottom:2px}
 
 /* Formal: esquinas rectas, bordes finos, sombras discretas, botones en mayúsculas */
@@ -536,7 +538,12 @@ rock:()=>`<polygon points="14,118 26,44 58,8 112,4 146,34 150,118" fill="var(--r
 mov:()=>GND+SF({h:[80,24],n:[80,34],p:[80,66],le:[66,26],lh:[58,14],re:[94,26],rh:[102,14],lk:[74,88],lf:[72,110],rk:[86,88],rf:[88,110]})+AR('M48 18A11 11 0 1 1 54 26')+AR('M112 18A11 11 0 1 0 106 26')+`<ellipse cx="80" cy="66" rx="20" ry="7" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-dasharray="4 4"/>`};
 const FIGOF={'Movilidad articular':'mov','Ángel y demonio':'angel','La rana':'rana','Escalada fácil progresiva':'climb','Suspensiones de activación':'susp','Vuelta a la calma y movilidad':'stretch','Flexiones o fondos':'push','Rotadores externos con goma':'rot','Extensores de dedos con goma':'ext','Plancha frontal':'plank','Pies silenciosos':'feet','Repetir y pulir':'climb','Lectura y a vista':'read','Bloques con pies marcados':'feet','Suspensiones máximas':'susp','Bloques al límite':'climb','Dominadas lastradas':'pull','Dominadas':'pull','Campus board':'campus','Tracción explosiva ligera':'pull','Búlder con movimientos explosivos controlados':'dyno','Búlder dinámico':'dyno','Continuidad (ARC)':'arc','4×4':'x4','Intermitentes en multipresa':'susp','Press de hombro o empuje vertical':'press','Sentadilla o puente de glúteo':'squat','Elevaciones de piernas colgado':'legs','Movilidad de hombros, torácica y cadera':'stretch','Cardio ligero':'walk','Escalada muy fácil':'climb','El suelo es lava':'arc','Twister en el muro':'twister','Aprender a caer':'fall','Juegos de equilibrio y saltos':'balance','Fuerza con el propio cuerpo':'push','Escalada técnica fácil':'climb','Pocos bloques de tu grado':'climb','Escalada en roca lúdica':'rock','Calentamiento en vías fáciles':'rock','Volumen y variedad':'rock','A vista y proyecto':'rock'};
 FG.angel=()=>ST['Ángel y demonio'][2]();FG.rana=()=>ST['La rana'][3]();
-const pic=n=>FIGOF[n]?`<svg class="pic" viewBox="0 0 160 120" role="img" aria-label="Dibujo: ${esc(n)}">${FG[FIGOF[n]]()}</svg>`:'';
+/* Animaciones generadas con Gemini: img/ej/NN.gif, NN = número del ejercicio (orden de GROUPS). Añade el número aquí al subir cada GIF. */
+const IMG_EJ=new Set([]);
+const ejNum=n=>GROUPS.flatMap(g=>g[1]).indexOf(n)+1;
+const gifOf=n=>{const k=ejNum(n);return k&&IMG_EJ.has(k)?`img/ej/${String(k).padStart(2,'0')}.gif`:''};
+const gifTag=(n,c)=>`<img class="${c}" src="${gifOf(n)}" alt="Animación del ejercicio: ${esc(n)}" loading="lazy" width="640" height="480">`;
+const pic=n=>gifOf(n)?gifTag(n,'pic gif'):FIGOF[n]?`<svg class="pic" viewBox="0 0 160 120" role="img" aria-label="Dibujo: ${esc(n)}">${FG[FIGOF[n]]()}</svg>`:'';
 const GROUPS=[['Calentamiento y movilidad',['Movilidad articular','Ángel y demonio','La rana','Escalada fácil progresiva','Suspensiones de activación','Vuelta a la calma y movilidad','Movilidad de hombros, torácica y cadera','Cardio ligero']],
 ['Técnica',['Pies silenciosos','Repetir y pulir','Lectura y a vista','Bloques con pies marcados','Escalada muy fácil','Escalada técnica fácil']],
 ['Fuerza y potencia',['Suspensiones máximas','Bloques al límite','Dominadas','Dominadas lastradas','Campus board','Tracción explosiva ligera','Búlder dinámico','Búlder con movimientos explosivos controlados','Pocos bloques de tu grado']],
@@ -779,7 +786,7 @@ const ST={
  ()=>ROCKBG+`<path d="M80 112L84 70" stroke="var(--acc2)" stroke-width="3"/><path d="M84 70L90 40" stroke="var(--acc)" stroke-width="3" stroke-dasharray="5 4"/><path d="M90 40L94 12" stroke="var(--acc2)" stroke-width="3"/>`+T2(122,56,'sección')+CLK(36,52,'20-30 min'),
  ()=>FG.rock()+T2(30,30,'fácil','start')+OK(130,100)]
 };
-const vigHTML=n=>{const e=EXD[n],st=ST[n];if(!e||!st)return'';return`<div class="vig">${e[1].split('|').map((t,i)=>`<figure>${st[i]?`<svg viewBox="0 0 160 120" role="img" aria-label="Paso ${i+1}">${st[i]()}</svg>`:''}<figcaption><b>${i+1}</b> ${esc(t)}</figcaption></figure>`).join('')}</div>`};
+const vigHTML=n=>{const e=EXD[n],st=ST[n],g=gifOf(n);if(!e||(!st&&!g))return'';if(g)return`<figure class="anim">${gifTag(n,'gif')}</figure><ol class="vsteps">${e[1].split('|').map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;return`<div class="vig">${e[1].split('|').map((t,i)=>`<figure>${st[i]?`<svg viewBox="0 0 160 120" role="img" aria-label="Paso ${i+1}">${st[i]()}</svg>`:''}<figcaption><b>${i+1}</b> ${esc(t)}</figcaption></figure>`).join('')}</div>`};
 
 /* --- views --- */
 const dose=t=>!t?'':t.min?t.min+' min':(t.sets>1?t.sets+' series × ':'')+t.reps+' × '+(t.w>=60?fmt(t.w):t.w+' s')+' · descanso '+fmt(t.r);
@@ -829,6 +836,7 @@ function vHoy(){if(needsWizard())return vWizard();const f=F(P),{out,ph,w}=weekPl
  if(sel==today()){const S=stats(P),np=nextPending();
   h+=`<div class="card moment"><h3>Tu momento de entrenamiento</h3><p style="font-weight:700;margin-top:4px">Semana ${w%12+1} de 12 · ${esc(PH[ph][0])}</p>
   ${pbar('Semana',S.cw.pc)}${pbar('Mesociclo',S.cm.pc)}${pbar('Temporada',S.macro)}
+  <button type="button" class="link" id="tChg" style="color:inherit;display:block">Empezar de nuevo o cambiar de semana</button>
   ${np&&np!=sel?`<button class="big" data-d="${np}">Continuar: ${esc(dayLabel(np))} · ${esc(TY[weekPlan(P,np).out[dow(np)]][0])}</button>`:''}</div>`}
  else h+=`<div class="card tint" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><b style="font-size:20px">${esc(dayLabel(sel))}</b><span class="mute">Semana ${w%12+1} · ${esc(PH[ph][0])}</span><button class="sec" data-d="${today()}" style="margin-left:auto">Volver a hoy</button></div>`;
  if(!t){const nx=[1,2,3,4,5,6,7].map(n=>addD(sel,n)).find(d=>weekPlan(P,d).out[dow(d)]);const nt=nx&&weekPlan(P,nx).out[dow(nx)];
@@ -851,6 +859,10 @@ function vSemana(){if(needsWizard())return vWizard();const S=stats(P),w=S.w,base
  let h=`<div class="card"><h3>Tu temporada: 12 semanas</h3><p class="mute" style="margin-top:4px">3 mesociclos de 4 semanas. Las 3 primeras suben la carga y la cuarta es de descarga.</p><div class="macro">`;
  for(let i=0;i<12;i++){const p2=phase(P,base+i);h+=`<i style="background:${PH[p2][1]}" class="${i==w%12?'now':''}" title="Semana ${i+1}: ${esc(PH[p2][0])}"></i>`}
  h+=`</div><p class="note">El recuadro negro es tu semana actual. Toca un mesociclo y luego una semana para ver sus días.</p></div>`;
+ const d0=addD(m0,base*7);
+ h+=`<div class="card" id="temp"><h3>Empezar o continuar el entrenamiento</h3><p class="mute" style="margin-top:4px">Ahora estás en la semana ${w%12+1} de 12${w>=12?` (temporada ${Math.floor(w/12)+1})`:''}. Esta temporada empezó el ${+d0.slice(8)}/${+d0.slice(5,7)}/${d0.slice(0,4)}. Las sesiones hechas no se borran.</p>
+ <div class="tempo"><button id="tStart">Empezar desde la semana 1</button></div>
+ <div class="tempo"><div><label for="tWk">Continuar en la semana</label><select id="tWk">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i==w%12?'selected':''}>Semana ${i+1} · ${esc(PH[phase(P,base+i)][0].split(':')[0])}</option>`).join('')}</select></div><button class="sec" id="tGoW">Ir a esa semana</button></div></div>`;
  S.M.forEach(m=>{const mk='m'+(base+m.k*4);h+=`<details class="acc" data-k="${mk}" ${isOpen(mk,m.k==cm)?'open':''}><summary><i class="side" style="background:${PH[m.ph][1]}"></i><div class="sum"><b>Mesociclo ${m.k+1}${m.k==cm?'<span class="badge">ahora</span>':''}</b><span>${esc(PH[m.ph][0])} · ${m.dn} de ${m.pl} sesiones</span><div class="mbar"><i style="width:${m.pc}%;background:${PH[m.ph][1]}"></i></div></div><span class="pct">${m.pc} %</span><span class="ar" aria-hidden="true">›</span></summary><div class="body">`;
   S.W.slice(m.k*4,m.k*4+4).forEach(x=>{const wk='w'+x.wi,{out}=weekPlan(P,x.d0);h+=`<details class="acc wk" data-k="${wk}" ${isOpen(wk,x.cur)?'open':''}><summary><i class="side" style="background:${PH[x.ph][1]}"></i><div class="sum"><b>Semana ${x.i+1}${x.cur?'<span class="badge">esta</span>':''}</b><span>${esc(PH[x.ph][0])}</span></div><span class="pct">${x.pc} %</span><span class="ar" aria-hidden="true">›</span></summary><div class="body"><div class="days">`;
    out.forEach((t,i)=>{if(!t)return;const d=addD(x.d0,i);h+=`<button class="day" data-d="${d}"><span><b>${DN[i]}</b><span class="dt">${+d.slice(8)}/${+d.slice(5,7)}</span></span><span class="chip ${TY[t][1]}" style="justify-self:start">${esc(TY[t][0].split(' y ')[0])}</span>${isDone(d)?'<span class="ok">Hecha</span>':d==today()?'<span class="pend" style="border-color:var(--hoy);color:var(--hoy)">Hoy</span>':'<span class="pend">Pendiente</span>'}</button>`});
@@ -951,6 +963,8 @@ function render(){let v=(location.hash||'#hoy').slice(1);if(!VT[v])v='hoy';
  const app=$('app');app.innerHTML=v=='fuentes'?vFuentes():v=='ayuda'?vAyuda():v=='progreso'?(wz?vWizard():vProg()):v=='semana'?vSemana():v=='historial'?vHist():v=='perfil'?vPerfil():v=='admin'?vAdmin():vHoy();drawTimer();if(v=='progreso'&&!wz)mountCharts()}
 
 $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id=='tStart'||b.id=='tGoW'){const n=b.id=='tStart'?1:+$('tWk').value;P.inicio=addD(monday(today()),-(n-1)*7);save();toast(n==1?'Empiezas la temporada esta semana':'Continúas en la semana '+n);render();return}
+ if(b.id=='tChg'){location.hash='semana';setTimeout(()=>{const t=$('temp');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},120);return}
  if(b.dataset.tm){const [bi,i]=b.dataset.tm.split('-');loadTimer(cur.blocks[bi][1][i])}
  else if(b.id=='tGo')tGo();else if(b.id=='tSk')tSkip();else if(b.id=='tX')tClose();
  else if(b.dataset.p!=null&&b.closest('#prepSel')){setPrep(+b.dataset.p);drawTimer()}

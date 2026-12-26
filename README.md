@@ -43,6 +43,8 @@ Para cualquier escalador, joven o mayor, que empiece o que tenga experiencia. La
 - **Plan plegable:** mesociclos y semanas como apartados que se abren y se cierran; por defecto se abre el actual y la app recuerda lo que abres.
 - **Reloj a pantalla completa:** amarillo en la preparación, rojo en el trabajo y verde en el descanso, con pitidos. La preparación se elige en 0, 3, 5 o 10 segundos.
 - **Cuatro interfaces a elegir:** desde el botón «Aspecto» (arriba en todas las pantallas, también en la de entrada y registro) o en Perfil, cada escalador elige entre Viva (colorida y juvenil), Formal (grises, negros y azules), Primavera (colores pastel) y Moderna (neutra, con botones sobrios). Cada una cambia los colores, la letra y la forma de botones, tarjetas, campos, casillas y menú. La elección se guarda en su perfil y en el dispositivo.
+- **Empezar o continuar:** en Plan (o desde «Empezar de nuevo o cambiar de semana» en Hoy) se puede empezar la temporada desde la semana 1 o continuar en cualquier semana del 1 al 12. Las sesiones hechas se conservan.
+- **Animaciones de los ejercicios:** si un ejercicio tiene su GIF en `img/ej/` (ver `img/ej/LEEME.md`), se muestra en lugar del dibujo.
 - **Fuentes y referencias:** desde Ayuda, la lista de todos los artículos y páginas web en los que se basa la app, con sus enlaces.
 - **Panel de administrador:** el entrenador ve a todos los escaladores, sus valoraciones y molestias. Puede forzar la fase de cada uno, ajustar su volumen y dejarle una nota.
 
