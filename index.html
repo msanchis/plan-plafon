@@ -206,6 +206,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 #temaM .card h2{margin-bottom:4px}
 .temas.mini{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.temas.mini span{padding:8px 4px;text-align:center;font-size:13px}.temas.mini span i{width:12px;height:12px;margin:0 1px 4px}.temas.mini small{display:none}
 .lpick{margin-top:4px}
+.exc p.src{font-size:13px;font-weight:700;color:var(--mute);margin-top:6px}
 img.gif{display:block;width:100%;height:auto;border-radius:var(--r3);background:#fff}img.pic.gif{max-width:320px;margin:0 auto 6px}.anim{margin:10px 0 0;border:2px solid var(--line);border-radius:var(--r3);overflow:hidden;background:#fff}.vsteps{margin:10px 0 0;padding-left:22px}
 .tempo{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}.tempo label{margin:0 0 6px}.tempo select{width:auto;min-width:150px}
 @media(max-width:430px){.top .tbtn span{display:none}.top .tbtn{padding:10px 12px}}.lpick h3{font-size:16px;margin-bottom:2px}
@@ -296,7 +297,7 @@ const blank=()=>({nombre:'',apellidos:'',email:'',edad:'',anos:'',grado:'6a',gym
 function F(p){const e=+p.edad||30,a=+p.anos||0,g=Math.max(0,GR.indexOf(p.grado));const lvl=g<4?0:g<8?1:g<14?2:3;
  const grp=e<12?'nino':e<18?'teen':e<40?'adulto':e<60?'vet':'senior';const eq=p.equip||{};const rest=!!p.fingerRestUntil&&p.fingerRestUntil>=today();
  return{e,a,g,lvl,grp,eq,kid:grp=='nino',teen:grp=='teen',old:grp=='vet'||grp=='senior',rest,
- fingers:e>=16&&a>=2&&lvl>=1&&eq.multipresa&&!rest,campus:e>=18&&e<40&&lvl>=2&&a>=3&&eq.campus&&!rest,
+ fingers:e>=16&&a>=2&&lvl>=1&&eq.multipresa&&!rest,campus:e>=18&&e<40&&g>=10&&a>=3&&eq.campus&&!rest,
  wall:eq.bulder?'el plafón':eq.tabla?'la tabla':eq.cuerda?'el muro de vías':'el muro'}}
 const gd=(p,off,t)=>{const go=((p.adapt||{})[t]||{}).go||0;return GR[Math.max(0,Math.min(GR.length-1,F(p).g+off+go))]};
 const gr=(p,a,b,t)=>{const x=gd(p,a,t),y=gd(p,b,t);return x==y?x:x+' a '+y};
@@ -311,20 +312,36 @@ function weekPlan(p,d){const f=F(p),w=weekN(p,d),ph=phase(p,w);const out=Array(7
  let T={base:['tec','res','gen','tec','res'],fuerza:['fue','tec','gen','fue','res'],potencia:['pot','res','tec','fue','gen']}[ph].slice(0,gym.length);
  if(f.lvl==0)T=T.map(t=>t=='pot'||(t=='res'&&ph!='base')?'tec':t);
  const I=T.filter(t=>['fue','pot','res'].includes(t)),L=T.filter(t=>!['fue','pot','res'].includes(t));
- const gap=f.old?4:2,rockN=out.filter(x=>x=='roca').length;let maxI=f.old?Math.max(0,2-rockN):f.teen?2:3;
+ const gap=f.old?3:2,rockN=out.filter(x=>x=='roca').length;let maxI=f.old?Math.max(0,2-rockN):f.teen?2:3;
  const taken=[];out.forEach((t,i)=>{if(t=='roca')taken.push(i,i-7,i+7)});
  for(const t of I){const day=gym.find(x=>out[x]==null&&taken.every(y=>Math.abs(y-x)>=gap));if(day!=null&&maxI>0){out[day]=t;taken.push(day);maxI--}else L.push(f.old?'mov':'tec')}
  gym.filter(x=>out[x]==null).forEach((x,i)=>{let t=L[i]||'tec';if(t=='gen'&&out[x-1]=='gen')t='tec';out[x]=t});
  return{out,ph,w}}
 
 function vol(p,t,w){const a=(p.adapt||{})[t]||{};const av=+((p.admin||{}).vf)||1;const wk=[1,1.05,1.1,.6][w%4];return(a.vf||1)*av*(t=='des'?1:wk)}
-const X=(n,d,t)=>({n,d,t});
+const X=(n,d,t,s)=>({n,d,t,s});
+const fmtKg=k=>k>0?String(k).replace('.',',')+' kg':'sin lastre';
+/* Multipresa según los artículos: 2 sesiones por semana con al menos un día entre ellas (Devise, Hermans, López-Rivera, Mundry);
+   el método cambia con el mesociclo y no se mezclan máximas e intermitentes en el mismo bloque (López-Rivera). */
+function hangDays(p,d){const f=F(p);if(!f.fingers)return[];const {out,ph}=weekPlan(p,d);const idx=t=>out.map((x,i)=>x==t?i:-1).filter(i=>i>=0);
+ if(ph=='descarga')return idx('des').slice(0,1);
+ if(f.old)return idx('fue').slice(0,2);
+ const pri={base:['res','tec','gen'],fuerza:['fue','tec','gen'],potencia:['fue','res','tec','gen']}[ph]||[];
+ const ch=[];for(const t of pri)for(const i of idx(t)){if(ch.length<2&&ch.every(j=>Math.abs(j-i)>=2))ch.push(i)}
+ return ch}
+function hangX(p,f,ph,w,S){const wk=w%4,kg=+((p.hang||{}).kg||0),rg=f.teen?'regleta de 20 mm o más':'regleta de 18 mm';
+ if(ph=='descarga')return X('Intermitentes en multipresa','Suave, al 60 % de tu fuerza máxima: 10 s colgado y 6 s de descanso, 12 repeticiones en una sola serie. Quita peso con los pies si hace falta.',{w:10,r:6,reps:12,sets:1,sr:0},'Devise 2022 (60 %)');
+ if(f.old)return X('Suspensiones máximas','8 s en semiarqueo con carga alta pero lejos del fallo (te quedan 2-3 s). '+S(3)+' series con 3-4 min de descanso. Poco volumen: termina antes de notar fatiga.',{w:8,r:210,reps:S(3),sets:1,sr:0},'Paso Clave (veteranos); López-Rivera 2019');
+ if(ph=='fuerza'){const n=[3,4,5][Math.min(wk,2)];return X('Suspensiones máximas','10 s en '+rg+', semiarqueo, con una carga que aguantarías unos 13 s (margen de 3 s). '+n+' series con 3 min entre series.'+(f.teen?' Sin lastre: si te sobra, usa una regleta algo más pequeña, nunca menor de 20 mm.':' Lastre actual: '+fmtKg(kg)+'. Si completas todas las series, la app sube 1,25 kg para la próxima.'),{w:10,r:180,reps:n,sets:1,sr:0},f.teen?'López-Rivera 2019; Paso Clave (adolescentes)':'López-Rivera 2019; Mundry 2021')}
+ if(ph=='base'){const n=wk==0?4:5;return X('Intermitentes en multipresa','10 s colgado y 5 s de descanso, '+n+' repeticiones por serie; '+S(3)+' series con 1 min entre series. Elige la '+(f.teen?'regleta (20 mm o más)':'regleta')+' para que la última repetición quede casi al fallo.',{w:10,r:5,reps:n,sets:S(3),sr:60},'López-Rivera 2019')}
+ return X('Intermitentes en multipresa','Al 80 % de tu fuerza máxima: 10 s colgado y 6 s de descanso, hasta 12 repeticiones; 3 series con 8 min entre series. Para la serie si pierdes la postura.'+(f.teen?' Sin lastre y en regleta de 20 mm o más.':''),{w:10,r:6,reps:12,sets:3,sr:480},'Devise 2022 (80 %)')}
 function build(p,t,date){const f=F(p),w=weekN(p,date),v=vol(p,t,w),S=x=>Math.max(1,Math.round(x*v)),M=x=>Math.max(5,Math.round(x*v/5)*5);
+ const H=hangDays(p,date).includes(dow(date))?hangX(p,f,phase(p,w),w,S):null;
  const warm=[X('Movilidad articular',f.old?'Calentamiento largo y gradual: muñecas, hombros, columna torácica y cadera.':'Muñecas, hombros, cadera y columna.',{min:f.old?12:6}),
   X('Ángel y demonio','2 series de 10 repeticiones lentas.',null),
   X('La rana','5 veces por lado; mantén 3 s arriba.',null),
   X('Escalada fácil progresiva','Bloques o vías de '+gr(p,-5,-3,t)+' subiendo la dificultad poco a poco.',{min:f.old?15:10})];
- if(f.fingers&&['fue','res'].includes(t))warm.push(X('Suspensiones de activación','5 suspensiones de 7 s, de muy suaves a moderadas.',{w:7,r:53,reps:5,sets:1,sr:0}));
+ if(H)warm.push(X('Suspensiones de activación','5 suspensiones de 7 s, de muy suaves a moderadas.',{w:7,r:53,reps:5,sets:1,sr:0}));
  const cool=[X('Vuelta a la calma y movilidad',f.old?'Hombros, torácica y cadera. Termina antes de estar muy fatigado.':'Estiramientos suaves de antebrazos, hombros y cadera.',{min:f.old?10:8})];
  let main=[],comp=[],focus='';
  const anta=[X('Flexiones o fondos',S(3)+' series de 10-15 repeticiones, lejos del fallo.',{w:40,r:90,reps:S(3),sets:1,sr:0}),
@@ -336,8 +353,7 @@ function build(p,t,date){const f=F(p),w=weekN(p,date),v=vol(p,t,w),S=x=>Math.max
    f.lvl>=1?X('Lectura y a vista','4 bloques nuevos de '+gr(p,-2,-1,t)+': lee la secuencia y prueba una sola vez.',{min:M(15)}):X('Bloques con pies marcados','Solo puedes usar los pies que te marque tu compañero o el color elegido.',{min:M(10)})];
   comp=f.old?[anta[3]]:[anta[1],anta[3]]}
  else if(t=='fue'){focus=f.fingers?'Fuerza máxima de dedos y tracción, con descansos completos.':'Fuerza de tracción sin trabajo específico de dedos.';
-  if(f.fingers)main.push(X('Suspensiones máximas',(f.old?'8 s, intensidad alta pero sin llegar al fallo (te quedan 2-3 s).':'10 s en canto de 18-20 mm, carga que podrías aguantar 13 s.')+' '+S(f.old?4:5)+' series.',{w:f.old?8:10,r:f.old?210:180,reps:S(f.old?4:5),sets:1,sr:0}));
-  main.push(X('Bloques al límite','En '+f.wall+': '+S(4)+' bloques de '+gr(p,-1,0,t)+', 3-4 intentos de calidad cada uno. Descansa 3 min entre intentos.',{min:M(30)}));
+  main.push(X('Bloques al límite','En '+f.wall+': '+S(4)+' bloques de '+gr(p,-1,0,t)+', 3-4 intentos de calidad cada uno. Descansa 3 min entre intentos.'+(f.old?' Destrepa en lugar de saltar.':''),{min:M(30)}));
   if(f.eq.barra)main.push(X(f.lvl>=2&&!f.teen&&f.eq.pesas&&!f.old?'Dominadas lastradas':'Dominadas',S(4)+' series de 3-5 repeticiones limpias, lejos del fallo.'+(f.teen?' Sin lastre.':''),{w:20,r:150,reps:S(4),sets:1,sr:0}));
   comp=[anta[0],anta[1]]}
  else if(t=='pot'){focus='Velocidad e intención explosiva, siempre fresco.';
@@ -348,7 +364,6 @@ function build(p,t,date){const f=F(p),w=weekN(p,date),v=vol(p,t,w),S=x=>Math.max
  else if(t=='res'){focus=f.teen||f.lvl==0?'Resistencia aeróbica, sin acabar “reventado”.':'Aguantar el bombeo y recuperar en movimiento.';
   if(f.teen||f.lvl==0||f.old)main.push(X('Continuidad (ARC)','Escalar sin parar en '+(f.eq.cuerda?'vías de cuerda':f.wall)+' de '+gr(p,-4,-3,t)+'. Bombeo leve, puedes hablar.',{w:M(10)*60,r:180,reps:2,sets:1,sr:0}));
   else main.push(X('4×4','4 bloques seguidos de '+gr(p,-3,-2,t)+' sin descanso; 4 rondas.',{w:240,r:240,reps:S(4),sets:1,sr:0}));
-  if(f.fingers&&!f.old)main.push(X('Intermitentes en multipresa','7 s colgado / 3 s descanso, 6 repeticiones por serie.',{w:7,r:3,reps:6,sets:S(3),sr:180}));
   comp=[anta[2],anta[3]]}
  else if(t=='gen'){focus='Equilibrar el cuerpo para prevenir lesiones.';
   main=[anta[0],X('Press de hombro o empuje vertical',(f.teen?'Cargas ligeras: muchas repeticiones sin esfuerzo excesivo. ':'')+S(3)+' × 10-12.',null),X('Sentadilla o puente de glúteo',S(3)+' × 12.',null),anta[1],anta[2],X('Elevaciones de piernas colgado',S(3)+' × 6-10.',null)];
@@ -364,17 +379,24 @@ function build(p,t,date){const f=F(p),w=weekN(p,date),v=vol(p,t,w),S=x=>Math.max
    [X('Calentamiento en vías fáciles','2-3 vías de '+gr(p,-4,-3,t)+'.',{min:30}),
     f.lvl==0?X('Volumen y variedad','Muchas vías distintas de '+gr(p,-3,-1,t)+'. La roca es tu mejor profesor.',{min:90}):X('A vista y proyecto','A vista en '+gr(p,-2,-1,t)+'; luego pegues a un proyecto de '+gr(p,0,1,t)+'.'+(f.old?' Prefiere cuerda y caídas controladas.':''),{min:120})];
   return{t,focus,blocks:[['Plan del día',main]]}}
+ if(H){main.unshift(H);if(!['fue','res'].includes(t))focus+=' Empieza con la multipresa y descansa 15 min antes de escalar.'}
  return{t,focus,blocks:[['Calentamiento',warm],['Parte principal',main],['Complementario',comp],['Vuelta a la calma',cool]].filter(b=>b[1].length)}}
 
 function tips(p){const f=F(p),o=[];
  if(f.kid)o.push('Juego y variedad. Nada de campus, lastre ni suspensiones de dedos.','Avisa siempre de cualquier dolor, por pequeño que sea.');
  if(f.teen)o.push('Etapa de crecimiento: sin campus ni lastre, y sin suspensiones de dedos hasta los 16.','Dolor en los dedos: para y consulta a un especialista (ecografía o resonancia). No sigas con esparadrapo.');
- if(f.old)o.push('Recuperación: más de 96 h tras sesiones duras. Máximo dos sesiones de apriete por semana, roca incluida.','Mínima dosis eficaz: termina antes de estar muy cansado y evita los tests máximos.');
+ if(f.old)o.push('Recuperación: deja al menos 72 h entre sesiones duras, y más de 96 h si llegas al fallo. Máximo dos sesiones de apriete por semana, roca incluida.','Mínima dosis eficaz: termina antes de estar muy cansado y evita los tests máximos.');
  if(f.lvl==0)o.push('Prioridad absoluta: técnica y pies. Escalar en roca te hará progresar más que el gimnasio.');
  if(!f.kid&&!f.teen&&!f.fingers&&f.eq.multipresa&&!f.rest)o.push('Aún no incluimos multipresa: se recomienda llevar al menos 2 años escalando de forma sistemática.');
+ if(f.fingers)o.push('Multipresa 2 veces por semana con al menos un día entre medias. El método cambia con el mesociclo: intermitentes en la base, máximas con lastre en fuerza y al 80 % en potencia; no se mezclan en el mismo bloque.','Ningún estudio ha medido todavía si la multipresa sube el grado: la escalada sigue siendo lo principal.');
+ if(f.fingers&&f.lvl>=3)o.push('Quien parte con más fuerza mejora menos con la multipresa: espera progresos más pequeños y paciencia.');
+ if(f.old)o.push('Si aparece una molestia mientras escalas, para unos 30 minutos antes de decidir si es una lesión.');
+ if(f.kid)o.push('Pies de gato cómodos, nada ajustados; quítatelos en los descansos.');
  if(f.rest)o.push('Descanso de dedos activo hasta el '+p.fingerRestUntil+': las sesiones no incluyen suspensiones ni campus.');
  return o}
 
+function hangProg(p,ses,s){const f=F(p);if(f.teen)return;const mx=(ses.blocks||[]).some(b=>b[1].some(x=>x.n=='Suspensiones máximas'));if(!mx)return;
+ p.hang=p.hang||{kg:0};const up=f.old?s>=1:s>=0;if(up)p.hang.kg=+(p.hang.kg+1.25).toFixed(2);else if(s<=-2)p.hang.kg=Math.max(0,+(p.hang.kg-1.25).toFixed(2))}
 function adaptAfter(p,t,s){if(t=='des'||t=='roca')return;const f=F(p);p.adapt=p.adapt||{};const a=p.adapt[t]||{vf:1,go:0};
  let step=s*.05;if(s>0&&(f.kid||f.old))step/=2;a.vf=+(a.vf+step).toFixed(3);
  const up=f.kid?0:f.teen?1:2;
@@ -434,7 +456,7 @@ const EXD={
 'Repetir y pulir':['Automatizar un movimiento eficiente.','Escala el bloque una vez y fíjate dónde dudas|Repítelo buscando la secuencia más fácil|A la tercera, hazlo fluido y sin pararte','Menos fuerza, más cadera pegada a la pared|Brazos estirados cuando puedas','Repetir igual sin cambiar nada'],
 'Lectura y a vista':['Aprender a leer secuencias antes de escalar.','Antes de empezar, visualiza manos y pies de principio a fin|Prueba una sola vez cada bloque|Al acabar, compara lo que leíste con lo que hiciste','Imita los movimientos desde el suelo','Empezar sin leer|Repetir el bloque enseguida'],
 'Bloques con pies marcados':['Obligarte a usar pies precisos y a buscar posiciones.','Un compañero elige qué presas puedes usar para los pies|Escala solo con esos apoyos','Busca el equilibrio antes de mover mano','Coger el pie más cómodo aunque no valga'],
-'Suspensiones máximas':['Aumentar la fuerza de dedos (solo si cumples los requisitos de edad y experiencia).','Tras calentar, cuelga del canto indicado con brazos casi estirados y hombros activos|Aguanta el tiempo del reloj|Descansa el tiempo completo|Ajusta la carga (lastre o quitar peso con polea) para acabar con 2-3 s de margen','Semiarqueo|La última serie igual de buena que la primera','Aguantar hasta el fallo|Seguir con dolor en dedos: para y descansa'],
+'Suspensiones máximas':['Aumentar la fuerza máxima de dedos. Progresar añadiendo peso funcionó mejor que reducir la regleta (Mundry 2021). Solo si cumples los requisitos de edad y experiencia.','Tras calentar, cuelga del canto indicado con brazos casi estirados y hombros activos|Aguanta el tiempo del reloj|Descansa el tiempo completo|Ajusta la carga (lastre o quitar peso con polea) para acabar con 2-3 s de margen; si completas todas las series, suma 1,25 kg la próxima vez','Semiarqueo|La última serie igual de buena que la primera','Aguantar hasta el fallo|Seguir con dolor en dedos: para y descansa'],
 'Bloques al límite':['Fuerza específica escalando: movimientos difíciles con calidad.','Elige bloques de tu grado o un poco por debajo|Haz pocos intentos pero al 100 %|Descansa 3 min entre intentos|Para cuando los intentos pierdan calidad','Cada intento con intención|Lee bien antes de probar','Encadenar intentos sin descanso|Seguir bloqueado en un movimiento 20 minutos'],
 'Dominadas lastradas':['Fuerza máxima de tracción.','Cuelga de la barra con agarre prono a la anchura de los hombros|Añade el peso indicado|Sube hasta la barbilla por encima de la barra y baja controlando|3-5 repeticiones limpias por serie','Hombros abajo al empezar|Lejos del fallo','Balancearse|Medias repeticiones'],
 'Dominadas':['Fuerza de tracción general.','Agarre a la anchura de los hombros|Sube hasta la barbilla y baja controlando 2 s|Si no llegas, usa goma o salta y baja despacio','Activa escápulas antes de tirar|Para con 1-2 en reserva','Balancearse|Soltar de golpe al bajar'],
@@ -444,7 +466,7 @@ const EXD={
 'Búlder dinámico':['Potencia y coordinación en lanzamientos.','Elige movimientos dinámicos a presas buenas|Carga con las piernas y empuja desde los pies|Recibe con el brazo semiflexionado','Mira la presa de destino|Pocos intentos de calidad','Tirar solo de brazos|Repetir con mala técnica cansado'],
 'Continuidad (ARC)':['Resistencia aeróbica: capilares y recuperación en movimiento.','Escala sin parar el tiempo del reloj, subiendo y bajando o en travesía|Ritmo en el que puedas hablar|Si te bombeas, busca presas más grandes','Bombeo leve, nunca congestionado|Aprovecha para trabajar pies','Ir demasiado fuerte|Parar en el suelo'],
 '4×4':['Resistencia anaeróbica: aguantar el bombeo.','Elige 4 bloques algo por debajo de tu grado|Escálalos seguidos sin descanso|Descansa 4 min y repite hasta 4 rondas','Bloques que puedas terminar cansado|Ritmo constante','Elegir bloques al límite y caerte en el primero'],
-'Intermitentes en multipresa':['Resistencia específica de dedos.','7 s colgado / 3 s descanso, 6 repeticiones = 1 serie|Descansa 3 min entre series|Canto cómodo, intensidad media','Mismo agarre todas las repeticiones','Bajar la técnica de agarre al cansarte'],
+'Intermitentes en multipresa':['Resistencia y aguante de dedos. Al 60-80 % de la fuerza máxima mejoran la resistencia; al 80 %, también la fuerza (Devise 2022; López-Rivera 2019).','Cuelga el tiempo que marca el reloj (10 s) con brazos casi estirados|Descansa el tiempo corto entre repeticiones (5-6 s)|Completa las repeticiones de la serie y descansa el tiempo largo|Ajusta la regleta o quita peso con los pies para llegar a la última repetición casi al fallo, sin perder la postura','Mismo agarre en semiarqueo todas las repeticiones|No lo mezcles con suspensiones máximas en el mismo bloque','Cambiar a arqueo al cansarte|Seguir con dolor en los dedos'],
 'Press de hombro o empuje vertical':['Fortalecer el empuje por encima de la cabeza.','De pie con mancuernas a la altura de los hombros|Empuja hacia arriba sin arquear la espalda|Baja controlando','Core firme|Peso ligero-moderado','Arquear la zona lumbar'],
 'Sentadilla o puente de glúteo':['Piernas y glúteos fuertes para empujar con los pies.','Sentadilla: pies a la anchura de los hombros, baja como para sentarte, rodillas en línea con los pies|Puente: tumbado, eleva la cadera apretando glúteos','Talones apoyados|Controla la bajada','Rodillas hacia dentro'],
 'Elevaciones de piernas colgado':['Core en suspensión, muy útil en desplomes.','Cuelga de la barra con hombros activos|Sube rodillas (o piernas estiradas si puedes) sin balanceo|Baja despacio','Controla el balanceo','Usar impulso'],
@@ -539,7 +561,7 @@ mov:()=>GND+SF({h:[80,24],n:[80,34],p:[80,66],le:[66,26],lh:[58,14],re:[94,26],r
 const FIGOF={'Movilidad articular':'mov','Ángel y demonio':'angel','La rana':'rana','Escalada fácil progresiva':'climb','Suspensiones de activación':'susp','Vuelta a la calma y movilidad':'stretch','Flexiones o fondos':'push','Rotadores externos con goma':'rot','Extensores de dedos con goma':'ext','Plancha frontal':'plank','Pies silenciosos':'feet','Repetir y pulir':'climb','Lectura y a vista':'read','Bloques con pies marcados':'feet','Suspensiones máximas':'susp','Bloques al límite':'climb','Dominadas lastradas':'pull','Dominadas':'pull','Campus board':'campus','Tracción explosiva ligera':'pull','Búlder con movimientos explosivos controlados':'dyno','Búlder dinámico':'dyno','Continuidad (ARC)':'arc','4×4':'x4','Intermitentes en multipresa':'susp','Press de hombro o empuje vertical':'press','Sentadilla o puente de glúteo':'squat','Elevaciones de piernas colgado':'legs','Movilidad de hombros, torácica y cadera':'stretch','Cardio ligero':'walk','Escalada muy fácil':'climb','El suelo es lava':'arc','Twister en el muro':'twister','Aprender a caer':'fall','Juegos de equilibrio y saltos':'balance','Fuerza con el propio cuerpo':'push','Escalada técnica fácil':'climb','Pocos bloques de tu grado':'climb','Escalada en roca lúdica':'rock','Calentamiento en vías fáciles':'rock','Volumen y variedad':'rock','A vista y proyecto':'rock'};
 FG.angel=()=>ST['Ángel y demonio'][2]();FG.rana=()=>ST['La rana'][3]();
 /* Animaciones generadas con Gemini: img/ej/NN.gif, NN = número del ejercicio (orden de GROUPS). Añade el número aquí al subir cada GIF. */
-const IMG_EJ=new Set(Array.from({length:42},(_,i)=>i+1));
+const IMG_EJ=new Set(Array.from({length:42},(_,i)=>i+1).filter(i=>i!=26)); // 26: el GIF muestra 7 s / 3 s y el protocolo ahora es 10 s / 5-6 s
 const ejNum=n=>GROUPS.flatMap(g=>g[1]).indexOf(n)+1;
 const gifOf=n=>{const k=ejNum(n);return k&&IMG_EJ.has(k)?`img/ej/${String(k).padStart(2,'0')}.gif`:''};
 const gifTag=(n,c)=>`<img class="${c}" src="${gifOf(n)}" alt="Animación del ejercicio: ${esc(n)}" loading="lazy" width="640" height="480">`;
@@ -725,9 +747,9 @@ const ST={
  ()=>FG.x4(),
  ()=>CLK(44,50,'4 min')+`<text x="116" y="62" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)" font-family="Barlow Condensed,sans-serif">× 4</text>`],
 'Intermitentes en multipresa':[
- ()=>BOARD+SF(HANGB)+CLK(26,60,'7 s')+CLK(134,60,'3 s')+T2(134,110,'× 6'),
+ ()=>BOARD+SF(HANGB)+CLK(26,60,'10 s')+CLK(134,60,'5-6 s')+T2(134,110,'4-12 rep.'),
  ()=>GND+SF(mvj(SIT,-20,0))+CLK(120,50,'3 min'),
- ()=>BOARD+SF(HANGB)+T2(6,50,'media','start')+T2(6,64,'intensidad','start')],
+ ()=>BOARD+SF(HANGB)+T2(6,50,'casi al fallo','start')+T2(6,64,'en la última','start')],
 'Press de hombro o empuje vertical':[
  ()=>GND+DB(62,30)+DB(98,30)+SF({...STAND,le:[64,44],lh:[62,30],re:[96,44],rh:[98,30]}),
  ()=>FG.press()+`<path d="M110 40Q116 60 110 80" stroke="var(--acc2)" stroke-width="2" fill="none" stroke-dasharray="3 3"/>`+T2(136,96,'espalda'),
@@ -847,7 +869,7 @@ function vHoy(){if(needsWizard())return vWizard();const f=F(P),{out,ph,w}=weekPl
  if(P.admin&&P.admin.nota)h+=`<div class="card tint"><h3>Nota de tu entrenador</h3><p style="margin-top:6px">${esc(P.admin.nota)}</p></div>`;
  cur.blocks.forEach(([n,items],bi)=>{h+=`<span class="blk b${bi+1}">${esc(n)}</span>${BLK[n]?`<p class="bexp">${esc(BLK[n])}</p>`:''}`;
   items.forEach((x,i)=>{const e=EXD[x.n],k=bi+'-'+i,on=!!chk[k];
-   h+=`<div class="exc${on?' done':''}"><label class="chk"><input type="checkbox" data-chk="${k}" ${on?'checked':''} aria-label="Hecho: ${esc(x.n)}"><span></span></label><div><b>${esc(x.n)}</b><p>${esc(x.d)}</p>
+   h+=`<div class="exc${on?' done':''}"><label class="chk"><input type="checkbox" data-chk="${k}" ${on?'checked':''} aria-label="Hecho: ${esc(x.n)}"><span></span></label><div><b>${esc(x.n)}</b><p>${esc(x.d)}</p>${x.s?`<p class="src">Basado en: ${esc(x.s)}</p>`:''}
    <div class="exa">${x.t?`<span class="dose">${esc(dose(x.t))}</span><button class="go" data-tm="${k}">Empezar reloj</button>`:''}${e?`<button class="hw" data-how="${k}" aria-expanded="false">¿Cómo se hace?</button>`:''}</div>
    ${e?`<div class="how" id="how-${k}" hidden>${howHTML(e)}${ST[x.n]?`<button class="sec vbtn" data-vig="${esc(x.n)}">Ver dibujos</button><div class="vigw" hidden></div>`:''}</div>`:''}</div></div>`})});
  h+=done?`<div class="card tint"><h3>Sesión hecha</h3><p style="margin-top:6px">La valoraste como <b>${esc(RL[done.r])}</b>${done.p?' · molestias: '+esc(done.p):''}.</p></div>`:`<button class="big" id="fin" style="background:var(--prog);margin:8px 0 16px">Terminar y valorar la sesión</button>`;
@@ -999,7 +1021,7 @@ function openRate(){rv=null;$('rateOk').disabled=true;$('pain').value='';$('cmt'
 $('rateB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rv=b.dataset.v;document.querySelectorAll('#rateB button').forEach(x=>x.classList.toggle('on',x==b));$('rateOk').disabled=false});
 $('rateNo').onclick=()=>$('rateM').classList.remove('on');
 $('rateOk').onclick=()=>{const t=cur.t,pain=$('pain').value;P.logs=(P.logs||[]).filter(l=>l.d!=sel);P.logs.push({d:sel,t,r:rv,w:weekN(P,sel),v:Math.round(vol(P,t,weekN(P,sel))*100),p:pain,c:$('cmt').value.trim().slice(0,300)});P.logs.sort((a,b)=>a.d<b.d?-1:1);P.logs=P.logs.slice(-150);
- adaptAfter(P,t,+rv);if(pain=='dedos'){P.fingerRestUntil=addD(today(),7)}
+ hangProg(P,cur,+rv);adaptAfter(P,t,+rv);if(pain=='dedos'){P.fingerRestUntil=addD(today(),7)}
  save();$('rateM').classList.remove('on');toast(pain=='dedos'?'Guardado. 7 días sin trabajo específico de dedos.':'¡Sesión guardada! Las próximas se ajustan.');render()};
 
 async function adminSave(id){const g=a=>document.querySelector(`[data-a=${a}][data-id="${CSS.escape(id)}"]`).value;
