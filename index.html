@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: un entrenador que te habla claro y te anima; pocas palabras, botones grandes.
    IDEA: cada función tiene su color de presa: naranja Hoy, azul Plan, verde Progreso, morado Historial, rosa Perfil, amarillo Ayuda.
@@ -63,7 +63,7 @@ label{display:block;font-weight:800;font-size:15px;margin:14px 0 6px}
 .moment{background:var(--hoy);color:var(--oc)}
 .moment .row{display:grid;grid-template-columns:110px minmax(0,1fr) 52px;align-items:center;gap:10px;margin-top:10px;font-weight:800}
 .pbar{height:14px;border-radius:var(--pill);background:color-mix(in srgb,var(--oc) 25%,transparent);overflow:hidden}.pbar i{display:block;height:100%;background:var(--oc);border-radius:var(--pill)}
-.moment button{background:var(--panel);color:var(--ink);margin-top:16px}
+.moment button:not(.link){background:var(--panel);color:var(--ink);margin-top:16px}
 /* sesión */
 .shead{border-radius:var(--r1);padding:20px;color:var(--oc);margin-bottom:16px}
 .shead.i{background:var(--hoy)}.shead.l{background:var(--acc2)}.shead.r{background:var(--rock)}
@@ -168,10 +168,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 6px;
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-weight:700}.stack td:empty{display:none}}
 
 /* INTERFACES: cada escalador elige la suya en Perfil */
-body[data-tema=formal]{--font:'IBM Plex Sans',system-ui,sans-serif;--bg:#EEF0F3;--panel:#FFFFFF;--ink:#111827;--mute:#4B5563;--line:#D5DAE1;
---hoy:#1E3A8A;--hoy-t:#E6EBF5;--plan:#1F4FA8;--plan-t:#E8EEF8;--prog:#2B4C7E;--prog-t:#E7ECF3;--hist:#374151;--hist-t:#ECEEF1;--perfil:#1F2937;--perfil-t:#E9EBEE;--ayuda:#CBD5E1;--ayuda-t:#F1F4F8;--admin:#000000;--admin-t:#E5E7EB;
---ay-on:#0F172A;--ayc:#334155;--how-h:#1E3A8A;--acc2:#3B6EA8;--rock:#1F2937;--num:#1E3A8A;--prep:#94A3B8;--work:#0F172A;--rest:#1E40AF;--tend:#1F4FA8;
---ph-b:#3B6EA8;--ph-f:#1E3A8A;--ph-p:#0F172A;--ph-d:#9CA3AF;--r1:6px;--r2:4px;--rt:0px;--bw:600;--hw:700}
+body[data-tema=formal]{--font:'Source Serif 4',Georgia,'Times New Roman',serif;--bg:#EEF0F3;--panel:#FFFFFF;--ink:#111827;--mute:#4B5563;--line:#D5DAE1;
+--hoy:#3E5A7E;--hoy-t:#E9EEF4;--plan:#4A6A96;--plan-t:#EBF0F6;--prog:#4F6479;--prog-t:#EBEFF3;--hist:#374151;--hist-t:#ECEEF1;--perfil:#1F2937;--perfil-t:#E9EBEE;--ayuda:#CBD5E1;--ayuda-t:#F1F4F8;--admin:#000000;--admin-t:#E5E7EB;
+--ay-on:#0F172A;--ayc:#334155;--how-h:#3E5A7E;--acc2:#557599;--rock:#1F2937;--num:#3E5A7E;--prep:#94A3B8;--work:#1F2937;--rest:#4A6A96;--tend:#4A6A96;
+--ph-b:#8FA8C6;--ph-f:#4A6A96;--ph-p:#1F2937;--ph-d:#B8C0CB;--r1:0px;--r2:0px;--rt:0px;--bw:600;--hw:700}
 body[data-tema=formal] .card,body[data-tema=formal] .exc,body[data-tema=formal] details.acc,body[data-tema=formal] .tile{box-shadow:none;border:1px solid var(--line)}
 body[data-tema=formal] nav a{border-radius:4px}
 body[data-tema=primavera]{--font:Quicksand,system-ui,sans-serif;--bg:#FBF8F3;--panel:#FFFFFF;--ink:#2F2A36;--mute:#6B6475;--line:#EDE6EF;--oc:#2F2A36;
@@ -179,10 +179,10 @@ body[data-tema=primavera]{--font:Quicksand,system-ui,sans-serif;--bg:#FBF8F3;--p
 --ay-on:#4A3A00;--ayc:#F2D27A;--how-h:#8A6A10;--acc:#D9777F;--acc2:#A6D8CD;--rock:#B9AFC7;--lnk:#3E6FA8;--num:#3F8A63;--prep:#FAE5A2;--work:#E86A7B;--rest:#4FA383;--tend:#7C6BB0;
 --ph-b:#9FD3C6;--ph-f:#F2A9BE;--ph-p:#C3B2EC;--ph-d:#DDD7CF;--r1:26px;--r2:22px;--rt:34px;--bw:700;--hw:700}
 body[data-tema=primavera] .go{color:#fff}
-body[data-tema=moderna]{--font:Inter,system-ui,sans-serif;--bg:#F3F1ED;--panel:#FFFFFF;--ink:#1C1B19;--mute:#6B675F;--line:#E2DED6;
+body[data-tema=moderna]{--font:'Space Grotesk',Inter,system-ui,sans-serif;--bg:#F3F1ED;--panel:#FFFFFF;--ink:#1C1B19;--mute:#6B675F;--line:#E2DED6;
 --hoy:#2B2A27;--hoy-t:#ECE9E3;--plan:#3F4A52;--plan-t:#E8EBEC;--prog:#5E7464;--prog-t:#E9EEEA;--hist:#6E6152;--hist-t:#EFEBE6;--perfil:#4A4540;--perfil-t:#ECE9E5;--ayuda:#D9D3C7;--ayuda-t:#F1EEE8;--admin:#000000;--admin-t:#E7E4DF;
 --ay-on:#1C1B19;--ayc:#6E6152;--how-h:#4A4540;--acc:#B4532A;--acc2:#5E7464;--rock:#2B2A27;--num:#2B2A27;--prep:#D9D3C7;--work:#8C2F1E;--rest:#5E7464;--tend:#3F4A52;
---ph-b:#7F9584;--ph-f:#8C5A3C;--ph-p:#2B2A27;--ph-d:#C9C3B8;--r1:12px;--r2:8px;--rt:0px;--bw:600;--hw:700}
+--ph-b:#7F9584;--ph-f:#8C5A3C;--ph-p:#2B2A27;--ph-d:#C9C3B8;--r1:0px;--r2:0px;--rt:0px;--bw:600;--hw:700}
 body[data-tema=moderna] button,body[data-tema=moderna] .btn{letter-spacing:.01em}
 body[data-tema=moderna] .card,body[data-tema=moderna] .exc,body[data-tema=moderna] details.acc,body[data-tema=moderna] .tile{box-shadow:0 1px 2px #1c1b1914;border:1px solid var(--line)}
 .temas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:10px}
@@ -212,9 +212,9 @@ img.gif{display:block;width:100%;height:auto;border-radius:var(--r3);background:
 @media(max-width:430px){.top .tbtn span{display:none}.top .tbtn{padding:10px 12px}}.lpick h3{font-size:16px;margin-bottom:2px}
 
 /* Formal: esquinas rectas, bordes finos, sombras discretas, botones en mayúsculas */
-body[data-tema=formal]{--pill:2px;--r3:2px;--sh:0 1px 2px #0f172a14;--cb:1px solid var(--line);--bb:1px solid color-mix(in srgb,var(--c) 70%,#000);--bsh:0 1px 2px #0f172a33,inset 0 1px 0 #ffffff1f;--ib:1px;--insh:inset 0 1px 2px #0f172a12;--navsh:0 -1px 0 var(--line)}
-body[data-tema=formal] :is(button.big,.go,.hw,.vbtn,.moment button,button.sec,#rateOk,#rateNo,.btn,#tGo){text-transform:uppercase;letter-spacing:.06em;font-size:15px}
-body[data-tema=formal] button.sec,body[data-tema=formal] .moment button{background:var(--panel);color:var(--ink);border:1px solid #9AA3B2}
+body[data-tema=formal]{--pill:0px;--r3:0px;--sh:0 1px 2px #0f172a14;--cb:1px solid var(--line);--bb:1px solid color-mix(in srgb,var(--c) 70%,#000);--bsh:0 1px 2px #0f172a33,inset 0 1px 0 #ffffff1f;--ib:1px;--insh:inset 0 1px 2px #0f172a12;--navsh:0 -1px 0 var(--line)}
+body[data-tema=formal] :is(button.big,.go,.hw,.vbtn,.moment button:not(.link),button.sec,#rateOk,#rateNo,.btn,#tGo){text-transform:uppercase;letter-spacing:.06em;font-size:15px}
+body[data-tema=formal] button.sec,body[data-tema=formal] .moment button:not(.link){background:var(--panel);color:var(--ink);border:1px solid #9AA3B2}
 body[data-tema=formal] .top{border-bottom:4px solid color-mix(in srgb,var(--c) 60%,#000)}
 body[data-tema=formal] nav a{border-radius:0;border-top:3px solid transparent}
 body[data-tema=formal] nav a.on{border-top-color:color-mix(in srgb,var(--c) 60%,#000)}
@@ -231,12 +231,22 @@ body[data-tema=primavera] .top{box-shadow:0 10px 26px color-mix(in srgb,var(--c)
 @media(min-width:900px){body[data-tema=primavera] nav{top:10px;bottom:auto;margin:10px auto 0;max-width:760px}}
 
 /* Moderna: casi cuadrada, botones sobrios con sombra marcada y secundarios con contorno */
-body[data-tema=moderna]{--pill:6px;--r3:6px;--sh:0 1px 2px #1c1b1914,0 4px 12px #1c1b190d;--cb:1px solid var(--line);--bb:1px solid #00000040;--bsh:0 1px 0 #ffffff26 inset,0 2px 0 #00000033,0 3px 8px #1c1b1926;--ib:1.5px;--insh:none;--navsh:0 -1px 0 var(--line),0 -6px 16px #1c1b190d}
-body[data-tema=moderna] button.sec,body[data-tema=moderna] .moment button{background:var(--panel);color:var(--ink);border:1.5px solid var(--ink);box-shadow:0 2px 0 var(--ink)}
+body[data-tema=moderna]{--pill:0px;--r3:0px;--sh:0 1px 2px #1c1b1914,0 4px 12px #1c1b190d;--cb:1px solid var(--line);--bb:1px solid #00000040;--bsh:0 1px 0 #ffffff26 inset,0 2px 0 #00000033,0 3px 8px #1c1b1926;--ib:1.5px;--insh:none;--navsh:0 -1px 0 var(--line),0 -6px 16px #1c1b190d}
+body[data-tema=moderna] button.sec,body[data-tema=moderna] .moment button:not(.link){background:var(--panel);color:var(--ink);border:1.5px solid var(--ink);box-shadow:0 2px 0 var(--ink)}
 body[data-tema=moderna] nav a{border-radius:6px}
 body[data-tema=moderna] .chk span{border-radius:4px}
 body[data-tema=moderna] .help{box-shadow:0 2px 0 #00000033}
 body[data-tema=moderna] :is(button.big,.go,.hw,.vbtn,#rateOk){letter-spacing:.02em}
+
+/* Formal y Moderna: esquinas rectas de 90° en cuadros, botones, campos, etiquetas y menús */
+body:is([data-tema=formal],[data-tema=moderna]) :is(*,*::before,*::after):not(.temas span i){border-radius:0!important}
+body[data-tema=formal] h1,body[data-tema=formal] h2,body[data-tema=formal] h3{letter-spacing:-.01em}
+body[data-tema=formal] .brand,body[data-tema=formal] label,body[data-tema=formal] .blk,body[data-tema=formal] .chip{font-family:'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.04em}
+body[data-tema=formal] .blk,body[data-tema=formal] .brand{text-transform:uppercase;font-size:13px}
+body[data-tema=moderna] h1,body[data-tema=moderna] h2,body[data-tema=moderna] h3{letter-spacing:-.03em;font-weight:700}
+body[data-tema=moderna] .blk,body[data-tema=moderna] .brand,body[data-tema=moderna] .chip,body[data-tema=moderna] nav a{text-transform:uppercase;letter-spacing:.06em}
+body[data-tema=moderna] .blk,body[data-tema=moderna] .brand{font-size:13px}
+body[data-tema=moderna] nav a{font-size:11px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -887,7 +897,7 @@ const needsWizard=()=>P&&(!P.nombre||!P.edad);
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const PAL='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.1-.9-1.4-.9-2.4 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.7-4-8.4-9-8.4z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg>';
-const TEMAS=[['vivo','Viva','Colorida y juvenil',['#C2410C','#1D4ED8','#047857','#FACC15']],['formal','Formal','Grises, negros y azules',['#111827','#1E3A8A','#4B5563','#CBD5E1']],['primavera','Primavera','Colores pastel',['#F7C6BE','#BCD6F2','#BDE3CD','#D8CBF2']],['moderna','Moderna','Neutra y sobria',['#2B2A27','#5E7464','#D9D3C7','#F3F1ED']]];
+const TEMAS=[['vivo','Viva','Colorida y juvenil',['#C2410C','#1D4ED8','#047857','#FACC15']],['formal','Formal','Grises, negros y azules suaves',['#1F2937','#3E5A7E','#8FA8C6','#CBD5E1']],['primavera','Primavera','Colores pastel',['#F7C6BE','#BCD6F2','#BDE3CD','#D8CBF2']],['moderna','Moderna','Neutra y sobria',['#2B2A27','#5E7464','#D9D3C7','#F3F1ED']]];
 const temaPick=mini=>`<div class="temas${mini?' mini':''}" role="radiogroup" aria-label="Aspecto de la app">${TEMAS.map(([k,n,d,c])=>`<label><input type="radio" name="tema" value="${k}" ${document.body.dataset.tema==k?'checked':''}><span>${c.map(x=>`<i style="background:${x}"></i>`).join('')}<br>${n}<small>${d}</small></span></label>`).join('')}</div>`;
 function chTema(t){setTema(t);if(P&&sess){P.tema=t;save()}document.querySelectorAll('input[name=tema]').forEach(x=>x.checked=x.value==t);toast('Aspecto: '+TEMAS.find(x=>x[0]==t)[1])}
 function openTema(){$('temaL').innerHTML=temaPick();$('temaM').classList.add('on');setTimeout(()=>{const c=document.querySelector('#temaL input:checked');if(c)c.focus()},30)}
