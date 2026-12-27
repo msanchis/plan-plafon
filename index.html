@@ -630,7 +630,7 @@ mov:()=>GND+SF({h:[80,24],n:[80,34],p:[80,66],le:[66,26],lh:[58,14],re:[94,26],r
 const FIGOF={'Movilidad articular':'mov','Ángel y demonio':'angel','La rana':'rana','Escalada fácil progresiva':'climb','Suspensiones de activación':'susp','Vuelta a la calma y movilidad':'stretch','Flexiones o fondos':'push','Rotadores externos con goma':'rot','Extensores de dedos con goma':'ext','Plancha frontal':'plank','Pies silenciosos':'feet','Repetir y pulir':'climb','Lectura y a vista':'read','Bloques con pies marcados':'feet','Suspensiones máximas':'susp','Bloques al límite':'climb','Dominadas lastradas':'pull','Dominadas':'pull','Campus board':'campus','Tracción explosiva ligera':'pull','Búlder con movimientos explosivos controlados':'dyno','Búlder dinámico':'dyno','Continuidad (ARC)':'arc','4×4':'x4','Intermitentes en multipresa':'susp','Press de hombro o empuje vertical':'press','Sentadilla o puente de glúteo':'squat','Elevaciones de piernas colgado':'legs','Movilidad de hombros, torácica y cadera':'stretch','Cardio ligero':'walk','Escalada muy fácil':'climb','El suelo es lava':'arc','Twister en el muro':'twister','Aprender a caer':'fall','Juegos de equilibrio y saltos':'balance','Fuerza con el propio cuerpo':'push','Escalada técnica fácil':'climb','Pocos bloques de tu grado':'climb','Escalada en roca lúdica':'rock','Calentamiento en vías fáciles':'rock','Volumen y variedad':'rock','A vista y proyecto':'rock'};
 FG.angel=()=>ST['Ángel y demonio'][2]();FG.rana=()=>ST['La rana'][3]();
 /* Animaciones generadas con Gemini: img/ej/NN.gif, NN = número del ejercicio (orden de GROUPS). Añade el número aquí al subir cada GIF. */
-const IMG_EJ=new Set(Array.from({length:42},(_,i)=>i+1)); // 43-53: añadir cuando estén los GIF de los ejercicios nuevos
+const IMG_EJ=new Set([...Array.from({length:53},(_,i)=>i+1)].filter(i=>i!=45)); // 45: en el fotograma 3 la goma no pasa por detrás; pendiente de rehacer
 const GIF_ORDER=['Movilidad articular','Escalada fácil progresiva','Suspensiones de activación','Vuelta a la calma y movilidad','Movilidad de hombros, torácica y cadera','Cardio ligero','Ángel y demonio','La rana',
  'Pies silenciosos','Repetir y pulir','Lectura y a vista','Bloques con pies marcados','Escalada muy fácil','Escalada técnica fácil',
  'Suspensiones máximas','Bloques al límite','Dominadas','Dominadas lastradas','Campus board','Tracción explosiva ligera','Búlder dinámico','Búlder con movimientos explosivos controlados','Pocos bloques de tu grado',
@@ -688,8 +688,8 @@ const GFR={
 'Sentadilla profunda con brazos arriba':['De pie con los brazos arriba','Baja con la espalda recta','Mantén 3 s con los talones apoyados','Sube; 5 veces'],
 'Plancha lateral':['De lado, con el codo bajo el hombro','Sube la cadera hasta quedar en línea','Aguanta 20-30 s','Cambia de lado'],
 'Cuerpo hueco':['Lumbar pegada a la colchoneta','Brazos y piernas arriba','Aguanta 15-30 s','Más fácil: rodillas dobladas'],
-'Bicho muerto':['Brazos arriba y rodillas a 90°','Estira el brazo y la pierna contrarios','Vuelve al centro','Alterna; 8 por lado'],
-'Perro de caza':['A cuatro patas, espalda neutra','Estira el brazo y la pierna contrarios','Mantén 2 s sin girar la cadera','Alterna; 8 por lado'],
+'Bicho muerto':['Brazos arriba y rodillas a 90°','Estira el brazo y la pierna contrarios','Vuelve al centro','Repite y luego cambia de lado; 8 por lado'],
+'Perro de caza':['A cuatro patas, espalda neutra','Estira el brazo y la pierna contrarios','Mantén 2 s sin girar la cadera','Repite y luego cambia de lado; 8 por lado'],
 'Press Pallof con goma':['Goma junto al pecho','Empuja al frente','Aguanta 2 s sin girar','Vuelve al pecho; 10 por lado'],
 'Escalador':['Plancha alta, manos bajo los hombros','Rodilla al pecho','Cambia de pierna','30 s a ritmo controlado'],
 'Front lever agrupado':['Colgada con los hombros activos','Rodillas al pecho','Espalda horizontal 5-10 s','Baja despacio']};
