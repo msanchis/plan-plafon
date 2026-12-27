@@ -238,8 +238,20 @@ body[data-tema=moderna] .chk span{border-radius:4px}
 body[data-tema=moderna] .help{box-shadow:0 2px 0 #00000033}
 body[data-tema=moderna] :is(button.big,.go,.hw,.vbtn,#rateOk){letter-spacing:.02em}
 
+
+.av{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:var(--ct) center/cover no-repeat;color:var(--ink);font-weight:800;border:2px solid var(--line)}
+.fotor{display:flex;gap:14px;align-items:center}.fotor h3{margin-bottom:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+label.fbtn{display:inline-flex;align-items:center;margin:8px 8px 0 0;font-size:16px;min-height:44px;padding:10px 16px;cursor:pointer;width:auto}
+#avF:focus-visible+label{outline:3px solid var(--ink);outline-offset:2px}
+.coach{border-left:6px solid var(--hist)}.coachn{color:var(--hist);font-weight:700}
+.arow.off{opacity:.75}.arow-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button.danger{background:#B91C1C;color:#fff}
+details.adet{margin-top:12px;border-top:2px solid var(--line);padding-top:8px}details.adet>summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.tvt td,.tvt th{padding:6px 4px}.kv th{width:40%;font-weight:700;color:var(--mute)}
+.top .in>div:first-child{flex:1;min-width:0}.top h1{overflow-wrap:anywhere}@media(max-width:430px){.top h1{font-size:clamp(24px,7.5vw,34px)}}.tvt input,.tvt select{min-height:44px;padding:8px}
 /* Formal y Moderna: esquinas rectas de 90° en cuadros, botones, campos, etiquetas y menús */
-body:is([data-tema=formal],[data-tema=moderna]) :is(*,*::before,*::after):not(.temas span i){border-radius:0!important}
+body:is([data-tema=formal],[data-tema=moderna]) :is(*,*::before,*::after):not(.temas span i):not(.av){border-radius:0!important}
 body[data-tema=formal] h1,body[data-tema=formal] h2,body[data-tema=formal] h3{letter-spacing:-.01em}
 body[data-tema=formal] .brand,body[data-tema=formal] label,body[data-tema=formal] .blk,body[data-tema=formal] .chip{font-family:'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.04em}
 body[data-tema=formal] .blk,body[data-tema=formal] .brand{text-transform:uppercase;font-size:13px}
@@ -301,7 +313,7 @@ const $=id=>document.getElementById(id);
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)};
 
 const CFG=window.PP_CONFIG||{};let sb=null,sess=null,recov=false,authMsg='',lastEmail='';
-let P=null,uid=null,isAdmin=false,all=[],sel=today(),saving=Promise.resolve();
+let P=null,uid=null,isAdmin=false,all=[],AU={},AUerr='',sel=today(),saving=Promise.resolve();
 const blank=()=>({nombre:'',apellidos:'',email:'',edad:'',anos:'',grado:'6a',gymDays:[0,2,4],rockDays:[5],equip:{bulder:true,barra:true},inicio:monday(today()),adapt:{},logs:[],fingerRestUntil:'',admin:{fase:'auto',vf:'',nota:''}});
 
 function F(p){const e=+p.edad||30,a=+p.anos||0,g=Math.max(0,GR.indexOf(p.grado));const lvl=g<4?0:g<8?1:g<14?2:3;
@@ -309,7 +321,7 @@ function F(p){const e=+p.edad||30,a=+p.anos||0,g=Math.max(0,GR.indexOf(p.grado))
  return{e,a,g,lvl,grp,eq,kid:grp=='nino',teen:grp=='teen',old:grp=='vet'||grp=='senior',rest,
  fingers:e>=16&&a>=2&&lvl>=1&&eq.multipresa&&!rest,campus:e>=18&&e<40&&g>=10&&a>=3&&eq.campus&&!rest,
  wall:eq.bulder?'el plafón':eq.tabla?'la tabla':eq.cuerda?'el muro de vías':'el muro'}}
-const gd=(p,off,t)=>{const go=((p.adapt||{})[t]||{}).go||0;return GR[Math.max(0,Math.min(GR.length-1,F(p).g+off+go))]};
+const gd=(p,off,t)=>{const go=((p.adapt||{})[t]||{}).go||0,ag=+admTV(p,t).g||0;return GR[Math.max(0,Math.min(GR.length-1,F(p).g+off+go+ag))]};
 const gr=(p,a,b,t)=>{const x=gd(p,a,t),y=gd(p,b,t);return x==y?x:x+' a '+y};
 const weekN=(p,d)=>Math.max(0,Math.floor((new Date(monday(d)+'T12:00')-new Date(monday(p.inicio||today())+'T12:00'))/6048e5));
 function phase(p,w){const o=(p.admin||{}).fase;if(o&&o!='auto')return o;if(w%4==3)return'descarga';return['base','fuerza','potencia'][Math.floor(w/4)%3]}
@@ -328,7 +340,10 @@ function weekPlan(p,d){const f=F(p),w=weekN(p,d),ph=phase(p,w);const out=Array(7
  gym.filter(x=>out[x]==null).forEach((x,i)=>{let t=L[i]||'tec';if(t=='gen'&&out[x-1]=='gen')t='tec';out[x]=t});
  return{out,ph,w}}
 
-function vol(p,t,w){const a=(p.adapt||{})[t]||{};const av=+((p.admin||{}).vf)||1;const wk=[1,1.05,1.1,.6][w%4];return(a.vf||1)*av*(t=='des'?1:wk)}
+const admTV=(p,t)=>((p.admin||{}).tv||{})[t]||{};
+const admCom=(p,d)=>((p.admin||{}).com||[]).filter(c=>c.d==d);
+function vol(p,t,w,d){const a=(p.adapt||{})[t]||{};const av=+((p.admin||{}).vf)||1;const tv=+admTV(p,t).v||100;const sc=d?(admCom(p,d).find(c=>+c.v)||{}).v:0;
+ const wk=[1,1.05,1.1,.6][w%4];return(a.vf||1)*av*(tv/100)*((+sc||100)/100)*(t=='des'?1:wk)}
 const X=(n,d,t,s)=>({n,d,t,s});
 const fmtKg=k=>k>0?String(k).replace('.',',')+' kg':'sin lastre';
 /* Multipresa según los artículos: 2 sesiones por semana con al menos un día entre ellas (Devise, Hermans, López-Rivera, Mundry);
@@ -345,11 +360,13 @@ function hangX(p,f,ph,w,S){const wk=w%4,kg=+((p.hang||{}).kg||0),rg=f.teen?'regl
  if(ph=='fuerza'){const n=[3,4,5][Math.min(wk,2)];return X('Suspensiones máximas','10 s en '+rg+', semiarqueo, con una carga que aguantarías unos 13 s (margen de 3 s). '+n+' series con 3 min entre series.'+(f.teen?' Sin lastre: si te sobra, usa una regleta algo más pequeña, nunca menor de 20 mm.':' Lastre actual: '+fmtKg(kg)+'. Si completas todas las series, la app sube 1,25 kg para la próxima.'),{w:10,r:180,reps:n,sets:1,sr:0},f.teen?'López-Rivera 2019; Paso Clave (adolescentes)':'López-Rivera 2019; Mundry 2021')}
  if(ph=='base'){const n=wk==0?4:5;return X('Intermitentes en multipresa','10 s colgado y 5 s de descanso, '+n+' repeticiones por serie; '+S(3)+' series con 1 min entre series. Elige la '+(f.teen?'regleta (20 mm o más)':'regleta')+' para que la última repetición quede casi al fallo.',{w:10,r:5,reps:n,sets:S(3),sr:60},'López-Rivera 2019')}
  return X('Intermitentes en multipresa','Al 80 % de tu fuerza máxima: 10 s colgado y 6 s de descanso, hasta 12 repeticiones; 3 series con 8 min entre series. Para la serie si pierdes la postura.'+(f.teen?' Sin lastre y en regleta de 20 mm o más.':''),{w:10,r:6,reps:12,sets:3,sr:480},'Devise 2022 (80 %)')}
-function build(p,t,date){const f=F(p),w=weekN(p,date),v=vol(p,t,w),S=x=>Math.max(1,Math.round(x*v)),M=x=>Math.max(5,Math.round(x*v/5)*5);
+function build(p,t,date){const f=F(p),w=weekN(p,date),v=vol(p,t,w,date),S=x=>Math.max(1,Math.round(x*v)),M=x=>Math.max(5,Math.round(x*v/5)*5);
  const H=hangDays(p,date).includes(dow(date))?hangX(p,f,phase(p,w),w,S):null;
  const warm=[X('Movilidad articular',(f.old?'Calentamiento largo y gradual. ':'')+'Círculos de muñecas, hombros, cadera y tobillos.',{min:f.old?12:6}),
   X('Ángel y demonio','2 series de 10 repeticiones lentas.',null),
   X('La rana','5 veces por lado; mantén 3 s arriba.',null),
+  ...(f.kid?[]:[X('Apertura y cierre de dedos','10 veces: puño, abrir al máximo y garra.',null),
+   [X('Gato-camello','8-10 veces, despacio.',null),X('Dislocaciones de hombro con goma','10 veces con los brazos estirados y agarre ancho.',null),X('Sentadilla profunda con brazos arriba','5 veces; mantén 3 s abajo con los talones apoyados.',null)][(w+dow(date))%3]]),
   X('Escalada fácil progresiva','Bloques o vías de '+gr(p,-5,-3,t)+' subiendo la dificultad poco a poco.',{min:f.old?15:10})];
  if(H)warm.push(X('Suspensiones de activación','4 suspensiones de 10 s (entre 3 y 5) con los pies apoyados y 20 s de descanso, de muy suaves a moderadas.',{w:10,r:20,reps:4,sets:1,sr:0}));
  const cool=[X('Vuelta a la calma y movilidad','Estiramientos suaves de antebrazos, hombros y espalda, y respira con calma.'+(f.old?' Termina antes de estar muy fatigado.':''),{min:f.old?10:8})];
@@ -357,40 +374,52 @@ function build(p,t,date){const f=F(p),w=weekN(p,date),v=vol(p,t,w),S=x=>Math.max
  const anta=[X('Flexiones o fondos',S(3)+' series de 10-15 repeticiones, lejos del fallo.',{w:40,r:90,reps:S(3),sets:1,sr:0}),
   X('Rotadores externos con goma',S(2)+' × 15 por brazo.',null),X('Extensores de dedos con goma',S(2)+' × 20.',null),
   X('Plancha frontal',S(3)+' × 30-45 s.',{w:40,r:30,reps:S(3),sets:1,sr:0})];
+ const CORE={'Plancha frontal':()=>anta[3],
+  'Plancha lateral':()=>X('Plancha lateral',S(2)+' series de 20-30 s por lado.',{w:25,r:20,reps:S(2)*2,sets:1,sr:0}),
+  'Cuerpo hueco':()=>X('Cuerpo hueco',S(3)+' × 15-30 s. Si se despega la zona lumbar, dobla las rodillas.',{w:20,r:40,reps:S(3),sets:1,sr:0}),
+  'Bicho muerto':()=>X('Bicho muerto',S(2)+' series de 8 por lado, lento.',null),
+  'Perro de caza':()=>X('Perro de caza',S(2)+' series de 8 por lado, 2 s arriba.',null),
+  'Press Pallof con goma':()=>X('Press Pallof con goma',S(2)+' series de 10 por lado.',null),
+  'Escalador':()=>X('Escalador',S(3)+' × 30 s a ritmo controlado.',{w:30,r:30,reps:S(3),sets:1,sr:0}),
+  'Front lever agrupado':()=>X('Front lever agrupado',S(4)+' × 5-10 s; para antes de perder la postura.',{w:8,r:120,reps:S(4),sets:1,sr:0}),
+  'Elevaciones de piernas colgado':()=>X('Elevaciones de piernas colgado',S(3)+' × 6-10.',null)};
+ const cl=Object.keys(CORE).filter(n=>(n!='Front lever agrupado'||(f.lvl>=2&&!f.old&&!f.teen&&f.eq.barra))&&(n!='Elevaciones de piernas colgado'||f.eq.barra));
+ const coreN=k=>{const o=[],st=(w*5+dow(date)*3)%cl.length;for(let i=0;o.length<k&&i<cl.length;i++)o.push(CORE[cl[(st+i)%cl.length]]());return o};
+ let core=[];
  if(t=='tec'){focus='Precisión de pies y fluidez, no apretar.';
   main=[X('Pies silenciosos','En '+f.wall+': bloques de '+gr(p,-3,-2,t)+'. Coloca cada pie sin ruido y sin recolocar.',{min:M(15)}),
    X('Repetir y pulir','Elige 2 bloques de '+gr(p,-2,-1,t)+'; repítelos 3 veces cada uno buscando el ritmo más eficiente.',{min:M(15)}),
    f.lvl>=1?X('Lectura y a vista','4 bloques nuevos de '+gr(p,-2,-1,t)+': lee la secuencia y prueba una sola vez.',{min:M(15)}):X('Bloques con pies marcados','Solo puedes usar los pies que te marque tu compañero o el color elegido.',{min:M(10)})];
-  comp=f.old?[anta[3]]:[anta[1],anta[3]]}
+  comp=f.old?[]:[anta[1]];core=coreN(2)}
  else if(t=='fue'){focus=f.fingers?'Fuerza máxima de dedos y tracción, con descansos completos.':'Fuerza de tracción sin trabajo específico de dedos.';
   main.push(X('Bloques al límite','En '+f.wall+': '+S(4)+' bloques de '+gr(p,-1,0,t)+', 3-4 intentos de calidad cada uno. Descansa 3 min entre intentos.'+(f.old?' Destrepa un poco antes de soltarte y cae de pie.':''),{min:M(30)}));
   if(f.eq.barra)main.push(X(f.lvl>=2&&!f.teen&&f.eq.pesas&&!f.old?'Dominadas lastradas':'Dominadas',S(4)+' series de 3-5 repeticiones limpias, lejos del fallo: hombros abajo antes de tirar y baja en 2 s.'+(f.teen?' Sin lastre.':''),{w:20,r:150,reps:S(4),sets:1,sr:0}));
-  comp=[anta[0],anta[1]]}
+  comp=[anta[0],anta[1]];core=coreN(1)}
  else if(t=='pot'){focus='Velocidad e intención explosiva, siempre fresco.';
   if(f.campus)main.push(X('Campus board','Sin pies, escaleras 1-3-5 en regletas grandes. Para si pierdes velocidad.',{w:8,r:180,reps:S(6),sets:1,sr:0}));
   else if(f.old)main.push(X('Tracción explosiva ligera','Dominadas con goma o carga del 30-60 %, subir lo más rápido posible. Series cortas (clúster), nunca al fallo. Sin campus.',{w:15,r:120,reps:S(5),sets:1,sr:0}));
   main.push(X(f.old?'Búlder con movimientos explosivos controlados':'Búlder dinámico',(f.eq.tabla&&!f.old?'En la tabla: ':'En '+f.wall+': ')+S(5)+' bloques de '+gr(p,-1,0,t)+(f.old?' con movimientos cortos y rápidos a presas buenas.':' con lanzamientos a presas buenas.')+(f.old?' Evita caídas altas: destrepa.':''),{min:M(30)}));
-  comp=[anta[3],anta[1]]}
+  comp=[anta[1]];core=coreN(2)}
  else if(t=='res'){focus=f.teen||f.lvl==0?'Resistencia aeróbica, sin acabar “reventado”.':'Aguantar el bombeo y recuperar en movimiento.';
   if(f.teen||f.lvl==0||f.old)main.push(X('Continuidad (ARC)','Escalar sin parar en '+(f.eq.cuerda?'vías de cuerda':f.wall)+' de '+gr(p,-4,-3,t)+'. Bombeo leve, puedes hablar.',{w:M(10)*60,r:180,reps:2,sets:1,sr:0}));
   else main.push(X('4×4','4 bloques seguidos de '+gr(p,-3,-2,t)+' sin descanso; 4 rondas.',{w:240,r:240,reps:S(4),sets:1,sr:0}));
-  comp=[anta[2],anta[3]]}
+  comp=[anta[2]];core=coreN(2)}
  else if(t=='gen'){focus='Equilibrar el cuerpo para prevenir lesiones.';
-  main=[anta[0],X('Press de hombro o empuje vertical',(f.teen?'Cargas ligeras: muchas repeticiones sin esfuerzo excesivo. ':'')+S(3)+' × 10-12.',null),X('Sentadilla o puente de glúteo',S(3)+' × 12.',null),anta[1],anta[2],X('Elevaciones de piernas colgado',S(3)+' × 6-10.',null)];
-  comp=[anta[3]]}
+  main=[anta[0],X('Press de hombro o empuje vertical',(f.teen?'Cargas ligeras: muchas repeticiones sin esfuerzo excesivo. ':'')+S(3)+' × 10-12.',null),X('Sentadilla o puente de glúteo',S(3)+' × 12.',null),anta[1],anta[2]];
+  comp=[];core=coreN(3)}
  else if(t=='mov'){focus='Recuperación activa.';main=[X('Movilidad de hombros, torácica y cadera','Círculos de brazo, giro torácico a cuatro patas, zancada baja y equilibrio. Sin prisa; también vale una clase de yoga.',{min:20}),X('Cardio ligero','5 bloques de 5 min a ritmo cómodo: trote suave, rodillas arriba, comba o saltos de tijera (o caminar rápido, bici o elíptica).',{w:300,r:30,reps:5,sets:1,sr:0}),X('Escalada muy fácil','Opcional: vías o bloques de '+gr(p,-5,-4,t)+'.',{min:15})]}
  else if(t=='jue'){focus='Divertirse moviéndose: coordinación, equilibrio y técnica.';
   main=[X('El suelo es lava','Travesía por el muro sin tocar el suelo, con presas grandes.',{min:10}),X('Twister en el muro','El compañero dice color y extremidad. Movimientos estáticos.',{min:10}),X('Aprender a caer','Saltos desde poca altura a la colchoneta, rodando. Pocas repeticiones.',{min:5}),X('Juegos de equilibrio y saltos','Comba, pata coja, caminar sobre una línea.',{min:10})];
   comp=[X('Fuerza con el propio cuerpo','Juego de animales: oso, cangrejo, rana.',{min:8})]}
  else if(t=='des'){focus='Recuperar y asimilar: poco volumen, algo de intensidad.';
-  main=[X('Escalada técnica fácil','Bloques o vías de '+gr(p,-3,-2,t)+' sin apretar.',{min:25}),X('Pocos bloques de tu grado',f.lvl==0?'Omite si estás cansado.':'2-3 bloques de '+gr(p,-1,-1,t)+', un intento cada uno.',{min:10})];comp=[anta[1],anta[3]]}
+  main=[X('Escalada técnica fácil','Bloques o vías de '+gr(p,-3,-2,t)+' sin apretar.',{min:25}),X('Pocos bloques de tu grado',f.lvl==0?'Omite si estás cansado.':'2-3 bloques de '+gr(p,-1,-1,t)+', un intento cada uno.',{min:10})];comp=[anta[1]];core=coreN(1)}
  else if(t=='roca'){focus='Disfrutar y aplicar en roca lo trabajado.';
   main=f.kid?[X('Escalada en roca lúdica','Siempre supervisados. Vías fáciles y variadas.',{min:60})]:
    [X('Calentamiento en vías fáciles','2-3 vías de '+gr(p,-4,-3,t)+'.',{min:30}),
     f.lvl==0?X('Volumen y variedad','Muchas vías distintas de '+gr(p,-3,-1,t)+'. La roca es tu mejor profesor.',{min:90}):X('A vista y proyecto','A vista en '+gr(p,-2,-1,t)+'; luego pegues a un proyecto de '+gr(p,0,1,t)+', ensayando por secciones y descansando 20-30 min entre pegues.'+(f.old?' Prefiere cuerda y caídas controladas.':''),{min:120})];
   return{t,focus,blocks:[['Plan del día',main]]}}
  if(H){main.unshift(H);if(!['fue','res'].includes(t))focus+=' Empieza con la multipresa y descansa 15 min antes de escalar.'}
- return{t,focus,blocks:[['Calentamiento',warm],['Parte principal',main],['Complementario',comp],['Vuelta a la calma',cool]].filter(b=>b[1].length)}}
+ return{t,focus,blocks:[['Calentamiento',warm],['Parte principal',main],['Complementario',comp],['Core',core],['Vuelta a la calma',cool]].filter(b=>b[1].length)}}
 
 function tips(p){const f=F(p),o=[];
  if(f.kid)o.push('Juego y variedad. Nada de campus, lastre ni suspensiones de dedos.','Avisa siempre de cualquier dolor, por pequeño que sea.');
@@ -417,8 +446,27 @@ function adaptAfter(p,t,s){if(t=='des'||t=='roca')return;const f=F(p);p.adapt=p.
 
 function save(){if(!P||!sb||!uid)return;const {admin,...mine}=JSON.parse(JSON.stringify(P));
  saving=saving.then(async()=>{const {error}=await sb.from('profiles').upsert({id:uid,data:mine});if(error)toast('No se pudo guardar: '+error.message)})}
-async function loadAll(){if(!isAdmin)return;const {data,error}=await sb.from('profiles').select('id,data,admin,updated_at').order('updated_at',{ascending:false});
+async function fnAdmin(body){const {data,error}=await sb.functions.invoke('admin-users',{body});
+ if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){}throw new Error(m)}if(data&&data.error)throw new Error(data.error);return data}
+async function loadAll(){if(!isAdmin)return;try{const r=await fnAdmin({action:'list'});AU=Object.fromEntries(r.users.map(u=>[u.id,u]));AUerr=''}catch(e){AUerr=e.message}
+ const {data,error}=await sb.from('profiles').select('id,data,admin,updated_at').order('updated_at',{ascending:false});
  if(error){toast('No se pudo cargar la lista');return}all=data.map(r=>[r.id,Object.assign(blank(),r.data,{admin:r.admin||{}})]);if((location.hash||'').slice(1)=='admin')render()}
+
+
+/* --- fotos de perfil (bucket privado «avatars», enlaces firmados) --- */
+const AVU={};
+const ini=p=>((p.nombre||'?')[0]+((p.apellidos||'')[0]||'')).toUpperCase();
+const avHTML=(p,sz=56)=>`<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.38)}px" ${p.foto&&p.foto.path?`data-av="${esc(p.foto.path)}" data-avv="${esc(p.foto.v||'')}"`:''} role="img" aria-label="Foto de ${esc(p.nombre||'escalador')}">${esc(ini(p))}</span>`;
+async function hydrateAv(){if(!sb)return;const els=[...document.querySelectorAll('[data-av]')];if(!els.length)return;
+ const need=[...new Set(els.map(e=>e.dataset.av+'|'+e.dataset.avv))].filter(k=>!AVU[k]);
+ if(need.length){const {data}=await sb.storage.from('avatars').createSignedUrls(need.map(k=>k.split('|')[0]),3600);(data||[]).forEach((r,i)=>{if(r.signedUrl)AVU[need[i]]=r.signedUrl})}
+ els.forEach(e=>{const u=AVU[e.dataset.av+'|'+e.dataset.avv];if(u){e.style.backgroundImage=`url("${u}")`;e.classList.add('img');e.textContent=''}})}
+function shrink(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=320,c=document.createElement('canvas');c.width=c.height=z;const m=Math.min(im.width,im.height);
+ c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);c.toBlob(b=>b?ok(b):ko(new Error('No se pudo leer la imagen')),'image/jpeg',.85)};im.onerror=()=>ko(new Error('Formato de imagen no válido'));im.src=r.result};r.onerror=()=>ko(r.error);r.readAsDataURL(file)})}
+async function upFoto(file){if(!file)return;if(!/^image\//.test(file.type)){toast('Elige una imagen');return}
+ try{toast('Subiendo foto…');const b=await shrink(file),path=uid+'/foto.jpg';const {error}=await sb.storage.from('avatars').upload(path,b,{upsert:true,contentType:'image/jpeg'});if(error)throw error;
+  P.foto={path,v:String(Date.now())};save();toast('Foto guardada');render()}catch(e){toast('No se pudo subir la foto: '+e.message)}}
+async function delFoto(){if(!P.foto)return;await sb.storage.from('avatars').remove([P.foto.path]);P.foto=null;save();toast('Foto quitada');render()}
 
 /* --- timer --- */
 let TM={ph:[],i:0,end:0,left:0,run:false,h:null,name:'',last:0},AC=null;
@@ -446,12 +494,23 @@ function tSkip(){if(TM.i<TM.ph.length){TM.i++;if(TM.i>=TM.ph.length){clearInterv
 function tClose(){clearInterval(TM.h);TM.ph=[];TM.run=false;drawTimer()}
 
 /* --- explicaciones --- */
-const BLK={'Calentamiento':'Sube pulsaciones y temperatura, y prepara tendones y articulaciones. Nunca empieces fuerte en frío: los tendones se adaptan más despacio que los músculos.',
+const BLK={'Core':'Abdominales y estabilidad del tronco: ayudan a mantener los pies en la pared en los desplomes y a controlar los movimientos. Cambian cada día para trabajar todo el tronco.','Calentamiento':'Sube pulsaciones y temperatura, y prepara tendones y articulaciones. Nunca empieces fuerte en frío: los tendones se adaptan más despacio que los músculos.',
 'Parte principal':'El objetivo de la sesión. Hazla con el cuerpo fresco, respeta los descansos y para si pierdes calidad de movimiento.',
 'Complementario':'Antagonistas y core: equilibran el cuerpo para prevenir lesiones. Intensidad moderada, sin llegar al fallo.',
 'Vuelta a la calma':'Baja pulsaciones y recupera rango de movimiento. Es buen momento para apuntar cómo te has sentido.',
 'Plan del día':'Día en la roca: aplica lo entrenado y disfruta. Calienta siempre en vías fáciles antes de apretar.'};
-const EXD={
+const EXD={'Apertura y cierre de dedos':['Calentar tendones y músculos de los dedos antes de agarrar.','Cierra la mano en un puño suave|Ábrela al máximo separando los dedos|Dobla los dedos en garra, sin cerrar el puño|Repite 10 veces, sin prisa','Movimiento amplio y suave|Hazlo con las dos manos a la vez','Apretar fuerte el puño|Hacerlo deprisa'],
+'Gato-camello':['Movilizar la columna antes de escalar.','A cuatro patas, manos bajo los hombros y rodillas bajo la cadera|Redondea la espalda hacia arriba y mira al ombligo|Hunde la espalda y mira al frente|Alterna despacio, 8-10 veces','Mueve la columna vértebra a vértebra|Respira: suelta el aire al redondear','Mover solo el cuello|Ir con prisas'],
+'Dislocaciones de hombro con goma':['Movilidad de hombros para trabajar en rangos amplios sin molestias.','Coge la goma con las manos bien separadas, delante de la cadera|Sube los brazos estirados por delante hasta encima de la cabeza|Sigue hasta llevar la goma detrás, a la altura de la cadera|Vuelve por el mismo camino; 10 veces','Brazos siempre estirados|Si molesta, separa más las manos','Doblar los codos|Arquear la zona lumbar para llegar'],
+'Sentadilla profunda con brazos arriba':['Movilidad de tobillo, cadera y hombro a la vez.','De pie, pies algo más abiertos que los hombros y brazos arriba|Baja todo lo que puedas con la espalda recta|Mantén 3 s abajo con los talones apoyados|Sube despacio; 5 veces','Rodillas en la dirección de los pies|Brazos estirados junto a las orejas','Levantar los talones|Dejar caer los brazos hacia delante'],
+'Plancha lateral':['Fuerza del core lateral para mantener la cadera pegada a la pared.','Túmbate de lado con el codo justo bajo el hombro|Sube la cadera hasta que el cuerpo quede en línea|Aguanta 20-30 s respirando|Cambia de lado','Cadera alta y en línea con hombros y pies|Más fácil: con la rodilla de abajo apoyada','Dejar caer la cadera|Codo adelantado respecto al hombro'],
+'Cuerpo hueco':['Tensión del core para no despegar los pies en los desplomes.','Túmbate boca arriba y pega la zona lumbar al suelo|Despega hombros y piernas estiradas, con los brazos por encima de la cabeza|Aguanta 15-30 s sin despegar la lumbar|Más fácil: con las rodillas dobladas y los brazos al frente','La lumbar no se despega en ningún momento|Cuanto más bajas las piernas, más difícil','Arquear la espalda|Aguantar la respiración'],
+'Bicho muerto':['Controlar el tronco mientras se mueven brazos y piernas.','Boca arriba, brazos hacia el techo y rodillas dobladas a 90° sobre la cadera|Estira un brazo hacia atrás y la pierna contraria hacia delante, sin tocar el suelo|Vuelve al centro|Repite con el otro brazo y la otra pierna; 8 por lado','Lumbar pegada al suelo todo el tiempo|Movimiento lento, soltando el aire','Despegar la lumbar|Ir rápido'],
+'Perro de caza':['Estabilidad de cadera y espalda, y equilibrio cruzado.','A cuatro patas con la espalda neutra|Estira un brazo al frente y la pierna contraria atrás|Mantén 2 s sin girar la cadera|Vuelve y cambia de lado; 8 por lado','Imagina un vaso de agua sobre la espalda|Estírate largo, no alto','Arquear la espalda al subir la pierna|Girar la cadera'],
+'Press Pallof con goma':['Core antirrotación: aguantar sin girar, como al sujetar una presa lateral.','Ata la goma a la altura del pecho y ponte de lado, con la goma en las manos junto al pecho|Empuja las manos al frente hasta estirar los brazos|Aguanta 2 s sin dejar que la goma te gire|Vuelve al pecho; 10 por lado','Tronco quieto, de frente|Rodillas algo flexionadas','Girar hacia la goma|Encoger los hombros'],
+'Escalador':['Core dinámico y algo de pulsaciones.','En plancha alta, con las manos bajo los hombros|Lleva una rodilla al pecho|Cambia de pierna|Sigue 30 s a ritmo controlado','Cadera a la altura de los hombros|Hombros sobre las manos','Subir la cadera|Rebotar sin control'],
+'Front lever agrupado':['Fuerza de core y dorsales para desplomes. Solo escaladores avanzados.','Cuelga de la barra con los hombros activos|Lleva las rodillas al pecho y echa el cuerpo hacia atrás|Deja la espalda horizontal, con los brazos estirados, 5-10 s|Baja despacio a la posición de colgado','Brazos estirados|Para antes de perder la postura','Doblar los codos|Hacerlo con molestias en hombros o codos'],
+
 'Movilidad articular':['Preparar las articulaciones que más sufren al escalar.','Círculos de muñecas en ambos sentidos, 10 por lado|Círculos de hombros con los brazos estirados, adelante y atrás|Círculos de cadera con las manos en la cintura|Círculos de tobillo con la punta del pie apoyada','Movimientos amplios y lentos|Sin dolor; poco a poco aumenta el rango','Ir con prisas|Saltártelo porque “ya calentaré escalando”'],
 'Ángel y demonio':['Activar espalda, hombros y lumbares, y ganar movilidad de hombro antes de escalar.','Túmbate boca abajo con los brazos estirados junto al cuerpo y las manos a la altura del culo|Levanta un poco los pies y la cabeza del suelo y mantenlos así todo el ejercicio|Con los brazos estirados y sin tocar el suelo, llévalos por los lados hasta coger las manos por delante de la cabeza|Vuelve por el mismo camino, con los brazos estirados, hasta que las manos lleguen a la altura del culo','Movimiento lento y continuo|Mira al suelo para no forzar el cuello|Los brazos siempre estirados','Levantar mucho el pecho y arquear la zona lumbar|Doblar los codos|Apoyar los brazos en el suelo durante el recorrido'],
 'La rana':['Abrir la cadera, movilizar tobillos y girar la columna torácica.','De pie, con los pies abiertos a la anchura de los hombros|Baja el culo lo más cerca posible del suelo con la planta del pie entera apoyada|Coge los dos talones con las dos manos, sin levantarlos del suelo|Suelta una mano y súbela hasta tener el brazo estirado, girando el pecho para mirar hacia arriba; alterna los lados','Talones siempre en el suelo|Sigue la mano con la mirada|Respira mientras giras','Levantar los talones|Encorvar la espalda sin girar el pecho|Rebotar en la postura'],
@@ -624,12 +683,49 @@ const GFR={
 'A vista y proyecto':['Lee la vía desde el suelo','Escálala a vista','En el proyecto, ensaya por secciones','Descansa 20-30 min entre pegues']};
 const gifOf=n=>{const k=ejNum(n);return k&&IMG_EJ.has(k)?`img/ej/${String(k).padStart(2,'0')}.gif`:''};
 const gifTag=(n,c)=>`<img class="${c}" src="${gifOf(n)}" alt="Animación del ejercicio: ${esc(n)}" loading="lazy" width="640" height="480">`;
-const pic=n=>gifOf(n)?gifTag(n,'pic gif'):FIGOF[n]?`<svg class="pic" viewBox="0 0 160 120" role="img" aria-label="Dibujo: ${esc(n)}">${FG[FIGOF[n]]()}</svg>`:'';
-const GROUPS=[['Calentamiento y movilidad',['Movilidad articular','Ángel y demonio','La rana','Escalada fácil progresiva','Suspensiones de activación','Vuelta a la calma y movilidad','Movilidad de hombros, torácica y cadera','Cardio ligero']],
+
+/* --- poses y dibujos de los ejercicios nuevos de core y calentamiento --- */
+const MIR=j=>Object.fromEntries(Object.entries(j).map(([k,[x,y]])=>[k,[160-x,y]]));
+const SFc=(j,dy)=>SF(j).replace(`M${pt(j.n)}L${pt(j.p)}`,`M${pt(j.n)}Q${(j.n[0]+j.p[0])/2} ${(j.n[1]+j.p[1])/2+dy} ${pt(j.p)}`);
+const BANDL=(x1,y1,x2,y2,d)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round" ${d?'stroke-dasharray="5 4"':''}/>`;
+const POST='<rect x="8" y="30" width="9" height="81" rx="2" fill="var(--rock)"/>';
+const QDP={h:[38,58],n:[48,64],p:[100,66],le:[48,86],lh:[48,108],re:[50,86],rh:[50,108],lk:[100,108],lf:[128,108],rk:[102,108],rf:[130,108]};
+const HPL={h:[34,60],n:[44,66],p:[96,80],le:[44,88],lh:[44,108],re:[46,88],rh:[46,108],lk:[120,94],lf:[146,106],rk:[121,95],rf:[147,107]};
+const SPD={h:[30,80],n:[42,86],p:[96,104],le:[42,108],lh:[60,108],re:[60,92],rh:[80,98],lk:[120,106],lf:[146,108],rk:[120,104],rf:[146,106]};
+const SPU={h:[30,70],n:[42,76],p:[94,90],le:[42,108],lh:[60,108],re:[62,84],rh:[84,88],lk:[120,99],lf:[146,107],rk:[120,98],rf:[146,106]};
+const HOL={h:[30,96],n:[40,101],p:[86,106],le:[26,94],lh:[12,90],re:[27,95],rh:[13,91],lk:[108,100],lf:[132,92],rk:[108,101],rf:[132,93]};
+const DBG={h:[28,104],n:[38,106],p:[84,106],le:[40,90],lh:[42,74],re:[42,90],rh:[44,74],lk:[86,84],lf:[106,84],rk:[88,84],rf:[108,84]};
+const SQW={h:[80,22],n:[80,32],p:[80,66],le:[66,24],lh:[58,10],re:[94,24],rh:[102,10],lk:[70,88],lf:[66,110],rk:[90,88],rf:[94,110]};
+const SQD={h:[80,46],n:[80,56],p:[80,84],le:[68,40],lh:[62,26],re:[92,40],rh:[98,26],lk:[60,90],lf:[66,110],rk:[100,90],rf:[94,110]};
+const TFL={h:[72,56],n:[84,54],p:[120,54],le:[82,38],lh:[80,21],re:[84,38],rh:[82,21],lk:[104,42],lf:[120,48],rk:[106,43],rf:[122,49]};
+const TFM={h:[80,38],n:[80,48],p:[80,80],le:[76,34],lh:[72,20],re:[84,34],rh:[88,20],lk:[102,70],lf:[104,92],rk:[104,71],rf:[106,93]};
+const HND=k=>{const palm='<rect x="62" y="62" width="36" height="34" rx="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="4"/><path d="M70 96v14M90 96v14" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>';
+ const F=[[66,62],[75,60],[84,60],[93,62]];
+ if(k=='fist')return palm+'<path d="M66 62q0-8 8-8q2-6 9-4q6-4 11 2q6 2 4 10" fill="var(--panel)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M62 76q-8-2-6-10" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ if(k=='open')return palm+[[-26,-36],[-8,-42],[8,-42],[24,-34]].map(([dx,dy],i)=>`<path d="M${F[i][0]} ${F[i][1]}l${dx} ${dy}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`).join('')+'<path d="M62 80l-24-8" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>';
+ return palm+F.map(([x,y])=>`<path d="M${x} ${y}v-16l8 6" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+'<path d="M62 80l-16-6l4-8" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'};
+const STN={
+'Apertura y cierre de dedos':[()=>HND('fist')+T2(80,24,'puño'),()=>HND('open')+AR('M120 70Q132 52 122 34')+T2(80,14,'abre al máximo'),()=>HND('claw')+T2(80,24,'garra'),()=>HND('open')+T2(80,14,'10 veces, suave')],
+'Gato-camello':[()=>GND+SF(QDP)+T2(80,16,'a cuatro patas'),()=>GND+SFc({...QDP,h:[40,72]},-20)+AR('M74 40V22')+T2(120,30,'arquea'),()=>GND+SFc({...QDP,h:[34,48]},14)+AR('M74 66V84')+T2(80,16,'hunde la espalda'),()=>GND+SF(QDP)+T2(80,16,'8-10 veces, despacio')],
+'Dislocaciones de hombro con goma':[
+ ()=>GND+SF({...STAND,le:[64,46],lh:[50,62],re:[96,46],rh:[110,62]})+BANDL(50,62,110,62)+T2(130,90,'agarre','middle')+T2(130,104,'ancho'),
+ ()=>GND+SF({...STAND,le:[62,26],lh:[48,12],re:[98,26],rh:[112,12]})+BANDL(48,12,112,12)+AR('M40 60Q30 30 44 14'),
+ ()=>GND+SF({...STAND,le:[64,42],lh:[50,58],re:[96,42],rh:[110,58]})+BANDL(50,58,110,58,1)+T2(156,86,'goma','end')+T2(156,100,'por detrás','end'),
+ ()=>GND+SF({...STAND,le:[64,46],lh:[50,62],re:[96,46],rh:[110,62]})+BANDL(50,62,110,62)+T2(134,90,'10 veces')],
+'Sentadilla profunda con brazos arriba':[()=>GND+SF(SQW)+T2(6,56,'brazos','start')+T2(6,70,'arriba','start'),()=>GND+SF(SQD)+AR('M128 30V60')+T2(140,76,'baja'),()=>GND+SF(SQD)+CLK(132,40,'3 s')+T2(6,56,'talones','start')+T2(6,70,'apoyados','start'),()=>GND+SF(SQW)+AR('M128 70V40')+T2(6,56,'5 veces','start')],
+'Plancha lateral':[()=>GND+SF(SPD)+T2(80,16,'codo bajo el hombro'),()=>GND+SF(SPU)+`<path d="M30 70L146 106" stroke="var(--acc2)" stroke-width="2" stroke-dasharray="4 4"/>`+AR('M96 112V96')+T2(110,40,'cadera arriba'),()=>GND+SF(SPU)+CLK(130,40,'20-30 s'),()=>GND+SF(MIR(SPU))+T2(50,40,'cambia de lado')],
+'Cuerpo hueco':[()=>GND+SF(LIE)+T2(80,40,'lumbar pegada al suelo'),()=>GND+SF(HOL)+AR('M128 78V62')+AR('M14 78V62')+T2(80,40,'brazos y piernas arriba'),()=>GND+SF(HOL)+CLK(130,40,'15-30 s'),()=>GND+SF({...HOL,le:[52,94],lh:[66,90],re:[53,95],rh:[67,91],lk:[96,86],lf:[116,92],rk:[97,87],rf:[117,93]})+T2(80,40,'más fácil: rodillas')],
+'Bicho muerto':[()=>GND+SF(DBG)+T2(80,40,'rodillas a 90°'),()=>GND+SF({...DBG,re:[26,98],rh:[10,96],lk:[106,100],lf:[130,102]})+AR('M40 70Q22 76 14 90')+AR('M108 80Q122 86 128 96'),()=>GND+SF(DBG)+T2(80,40,'vuelve al centro'),()=>GND+SF({...DBG,le:[26,98],lh:[10,96],rk:[106,100],rf:[130,102]})+T2(80,40,'el otro lado')],
+'Perro de caza':[()=>GND+SF(QDP)+T2(110,30,'espalda neutra'),()=>GND+SF({...QDP,re:[34,62],rh:[18,60],lk:[124,66],lf:[148,64]})+AR('M30 46H14')+AR('M126 50H146'),()=>GND+SF({...QDP,re:[34,62],rh:[18,60],lk:[124,66],lf:[148,64]})+CLK(80,30,'2 s'),()=>GND+SF({...QDP,le:[34,62],lh:[18,60],rk:[124,66],rf:[148,64]})+T2(80,30,'alterna lados')],
+'Press Pallof con goma':[()=>GND+POST+SF({...STAND,le:[70,50],lh:[78,44],re:[90,50],rh:[82,44]})+BANDL(17,44,80,44)+T2(156,40,'goma','end')+T2(156,54,'al pecho','end'),()=>GND+POST+SF({...STAND,le:[74,46],lh:[80,42],re:[86,46],rh:[80,42]})+BANDL(17,44,80,42)+`<circle cx="80" cy="42" r="6" fill="none" stroke="var(--acc)" stroke-width="2.5"/><circle cx="80" cy="42" r="1.8" fill="var(--acc)"/>`+T2(156,40,'empuja','end')+T2(156,54,'al frente','end'),()=>GND+POST+SF({...STAND,le:[74,46],lh:[80,42],re:[86,46],rh:[80,42]})+BANDL(17,44,80,42)+`<path d="M80 8V114" stroke="var(--acc2)" stroke-width="2" stroke-dasharray="4 4"/>`+CLK(132,30,'2 s')+T2(156,72,'no gires','end')+T2(156,86,'el tronco','end'),()=>GND+POST+SF({...STAND,le:[70,50],lh:[78,44],re:[90,50],rh:[82,44]})+BANDL(17,44,80,44)+T2(156,40,'10 por','end')+T2(156,54,'lado','end')],
+'Escalador':[()=>GND+SF(HPL)+T2(80,16,'manos bajo los hombros'),()=>GND+SF({...HPL,rk:[78,86],rf:[92,100]})+AR('M118 80Q100 70 90 80'),()=>GND+SF({...HPL,lk:[78,86],lf:[92,100]})+T2(110,30,'cambia de pierna'),()=>GND+SF(HPL)+CLK(130,30,'30 s')+T2(6,16,'ritmo controlado','start')],
+'Front lever agrupado':[()=>BAR+SF(BARH)+T2(156,56,'hombros','end')+T2(156,70,'activos','end'),()=>BAR+SF(TFM)+AR('M120 100Q126 80 112 66')+T2(6,96,'rodillas','start')+T2(6,110,'al pecho','start'),()=>BAR+SF(TFL)+`<path d="M70 70H140" stroke="var(--acc2)" stroke-width="2" stroke-dasharray="4 4"/>`+CLK(30,84,'5-10 s')+T2(120,96,'espalda')+T2(120,110,'horizontal'),()=>BAR+SF(BARH)+AR('M120 50Q130 70 118 90')+T2(156,96,'baja','end')+T2(156,110,'despacio','end')]};
+const pic=n=>gifOf(n)?gifTag(n,'pic gif'):!FIGOF[n]&&ST[n]?`<svg class="pic" viewBox="0 0 160 120" role="img" aria-label="Dibujo: ${esc(n)}">${ST[n][1]()}</svg>`:FIGOF[n]?`<svg class="pic" viewBox="0 0 160 120" role="img" aria-label="Dibujo: ${esc(n)}">${FG[FIGOF[n]]()}</svg>`:'';
+const GROUPS=[['Calentamiento y movilidad',['Movilidad articular','Ángel y demonio','La rana','Apertura y cierre de dedos','Gato-camello','Dislocaciones de hombro con goma','Sentadilla profunda con brazos arriba','Escalada fácil progresiva','Suspensiones de activación','Vuelta a la calma y movilidad','Movilidad de hombros, torácica y cadera','Cardio ligero']],
 ['Técnica',['Pies silenciosos','Repetir y pulir','Lectura y a vista','Bloques con pies marcados','Escalada muy fácil','Escalada técnica fácil']],
 ['Fuerza y potencia',['Suspensiones máximas','Bloques al límite','Dominadas','Dominadas lastradas','Campus board','Tracción explosiva ligera','Búlder dinámico','Búlder con movimientos explosivos controlados','Pocos bloques de tu grado']],
 ['Resistencia',['Continuidad (ARC)','4×4','Intermitentes en multipresa']],
-['Compensatorio y core',['Flexiones o fondos','Rotadores externos con goma','Extensores de dedos con goma','Plancha frontal','Press de hombro o empuje vertical','Sentadilla o puente de glúteo','Elevaciones de piernas colgado']],
+['Compensatorio y core',['Flexiones o fondos','Rotadores externos con goma','Extensores de dedos con goma','Plancha frontal','Press de hombro o empuje vertical','Sentadilla o puente de glúteo','Elevaciones de piernas colgado','Plancha lateral','Cuerpo hueco','Bicho muerto','Perro de caza','Press Pallof con goma','Escalador','Front lever agrupado']],
 ['Infantil',['El suelo es lava','Twister en el muro','Aprender a caer','Juegos de equilibrio y saltos','Fuerza con el propio cuerpo']],
 ['Roca',['Escalada en roca lúdica','Calentamiento en vías fáciles','Volumen y variedad','A vista y proyecto']]];
 const howHTML=e=>`<h4>Para qué sirve</h4><p style="margin:0">${esc(e[0])}</p><h4>Paso a paso</h4><ol>${e[1].split('|').map(z=>`<li>${esc(z)}</li>`).join('')}</ol><h4>Claves</h4><ul>${e[2].split('|').map(z=>`<li>${esc(z)}</li>`).join('')}</ul><h4>Errores frecuentes</h4><ul>${e[3].split('|').map(z=>`<li>${esc(z)}</li>`).join('')}</ul>`;
@@ -867,6 +963,7 @@ const ST={
  ()=>ROCKBG+`<path d="M80 112L84 70" stroke="var(--acc2)" stroke-width="3"/><path d="M84 70L90 40" stroke="var(--acc)" stroke-width="3" stroke-dasharray="5 4"/><path d="M90 40L94 12" stroke="var(--acc2)" stroke-width="3"/>`+T2(122,56,'sección')+CLK(36,52,'20-30 min'),
  ()=>FG.rock()+T2(30,30,'fácil','start')+OK(130,100)]
 };
+Object.assign(ST,STN);
 const vigHTML=n=>{const e=EXD[n],st=ST[n],g=gifOf(n);if(!e||(!st&&!g))return'';if(g)return`<figure class="anim">${gifTag(n,'gif')}</figure><ol class="vsteps" aria-label="Qué se ve en cada fotograma">${(GFR[n]||e[1].split('|')).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;return`<div class="vig">${e[1].split('|').map((t,i)=>`<figure>${st[i]?`<svg viewBox="0 0 160 120" role="img" aria-label="Paso ${i+1}">${st[i]()}</svg>`:''}<figcaption><b>${i+1}</b> ${esc(t)}</figcaption></figure>`).join('')}</div>`};
 
 /* --- views --- */
@@ -924,8 +1021,9 @@ function vHoy(){if(needsWizard())return vWizard();const f=F(P),{out,ph,w}=weekPl
   return h+`<div class="shead l"><p class="k">${esc(dayLabel(sel))}</p><h2>Día de descanso</h2><p>Descansar también es entrenar: los tendones se adaptan más despacio que los músculos.${f.old?' Puedes hacer movilidad suave o yoga.':''}</p></div>${nt?`<button class="big" data-d="${nx}">Ver la próxima sesión: ${esc(dayLabel(nx))} · ${esc(TY[nt][0])}</button>`:''}`}
  cur=build(P,t,sel);const tp=tips(P),ad=(P.adapt||{})[t]||{},chk=lsGet('pp_chk_'+sel,{});
  h+=`<div class="shead ${TY[t][1]}"><p class="k">${esc(dayLabel(sel))} toca</p><h2>${esc(TY[t][0])}</h2><p style="font-weight:700">${esc(cur.focus)}</p>
- <span class="chip">Tu grado: ${esc(P.grado)}</span><span class="chip">Volumen ${Math.round(vol(P,t,w)*100)} %</span>${ad.go?`<span class="chip">Grado ${ad.go>0?'+':''}${ad.go}</span>`:''}</div>`;
+ <span class="chip">Tu grado: ${esc(P.grado)}</span><span class="chip">Volumen ${Math.round(vol(P,t,w,sel)*100)} %</span>${ad.go?`<span class="chip">Grado ${ad.go>0?'+':''}${ad.go}</span>`:''}</div>`;
  if(P.admin&&P.admin.nota)h+=`<div class="card tint"><h3>Nota de tu entrenador</h3><p style="margin-top:6px">${esc(P.admin.nota)}</p></div>`;
+ admCom(P,sel).forEach(c=>{h+=`<div class="card coach"><h3>Mensaje de tu entrenador para esta sesión</h3>${c.txt?`<p style="margin-top:6px">${esc(c.txt)}</p>`:''}${+c.v&&+c.v!=100?`<p class="note" style="margin-top:6px">Ha ajustado el volumen de esta sesión al ${+c.v} %.</p>`:''}</div>`});
  cur.blocks.forEach(([n,items],bi)=>{h+=`<span class="blk b${bi+1}">${esc(n)}</span>${BLK[n]?`<p class="bexp">${esc(BLK[n])}</p>`:''}`;
   items.forEach((x,i)=>{const e=EXD[x.n],k=bi+'-'+i,on=!!chk[k];
    h+=`<div class="exc${on?' done':''}"><label class="chk"><input type="checkbox" data-chk="${k}" ${on?'checked':''} aria-label="Hecho: ${esc(x.n)}"><span></span></label><div><b>${esc(x.n)}</b><p>${esc(x.d)}</p>${x.s?`<p class="src">Basado en: ${esc(x.s)}</p>`:''}
@@ -955,8 +1053,10 @@ function vHist(){if(needsWizard())return vWizard();const L=(P.logs||[]).slice().
  let h=`<div class="card"><h3>Cómo se adapta tu plan</h3><p class="mute" style="margin:4px 0 10px">Cada valoración mueve el volumen un 5 % (10 % si es «muy»). Al pasar de ±15 %, cambia un paso el grado y el volumen vuelve al 100 %.</p>`;
  const ks=Object.keys(TY).filter(k=>!['des','roca'].includes(k));
  h+=ks.map(k=>{const a=(P.adapt||{})[k];if(!a)return'';const pct=Math.round(a.vf*100);return`<div class="hist"><b>${esc(TY[k][0].split(' ')[0])}</b><div class="meter"><i style="width:${Math.min(100,(pct-70)/60*100)}%;background:var(--hist)"></i></div><span>${pct} %${a.go?' · grado '+(a.go>0?'+':'')+a.go:''}</span></div>`}).join('')||'<p class="mute">Aún no hay valoraciones.</p>';
+ const CM=((P.admin||{}).com||[]).filter(c=>c.txt).slice().sort((a,b)=>a.d<b.d?1:-1);
+ if(CM.length)h+=`</div><div class="card coach"><h3>Mensajes de tu entrenador</h3>${CM.map(c=>`<div class="hist"><span>${esc(+c.d.slice(8)+'/'+(+c.d.slice(5,7)))}</span><span>${esc(c.txt)}</span><button class="sec" data-d="${esc(c.d)}" style="min-height:40px;padding:6px 12px;font-size:14px">Ver</button></div>`).join('')}`;
  h+=`</div><div class="card"><h3>Sesiones hechas</h3>`;
- h+=L.length?L.map(l=>`<div class="hist"><span>${esc(+l.d.slice(8)+'/'+(+l.d.slice(5,7)))}</span><span><b>${esc((TY[l.t]||['?'])[0])}</b>${l.p?` <span class="warn">· ${esc(l.p)}</span>`:''}${l.c?`<br><span class="note">${esc(l.c)}</span>`:''}</span><span class="chip" style="background:${{'2':'#047857','1':'#0F766E','0':'#1D4ED8','-1':'#C2410C','-2':'#BE123C'}[l.r]||'#5B6170'};color:#fff">${esc(RL[l.r])}</span></div>`).join(''):'<p class="mute" style="margin-top:6px">Cuando termines una sesión aparecerá aquí.</p>';
+ h+=L.length?L.map(l=>`<div class="hist"><span>${esc(+l.d.slice(8)+'/'+(+l.d.slice(5,7)))}</span><span><b>${esc((TY[l.t]||['?'])[0])}</b>${l.p?` <span class="warn">· ${esc(l.p)}</span>`:''}${l.c?`<br><span class="note">${esc(l.c)}</span>`:''}${admCom(P,l.d).filter(c=>c.txt).map(c=>`<br><span class="note coachn">Entrenador: ${esc(c.txt)}</span>`).join('')}</span><span class="chip" style="background:${{'2':'#047857','1':'#0F766E','0':'#1D4ED8','-1':'#C2410C','-2':'#BE123C'}[l.r]||'#5B6170'};color:#fff">${esc(RL[l.r])}</span></div>`).join(''):'<p class="mute" style="margin-top:6px">Cuando termines una sesión aparecerá aquí.</p>';
  return h+'</div>'}
 
 const chipsHTML=(name,opts,sel,type='checkbox')=>`<div class="chips">${opts.map(([v,l])=>`<label><input type="${type}" name="${name}" value="${esc(v)}" ${sel.includes(String(v))?'checked':''}><span>${esc(l)}</span></label>`).join('')}</div>`;
@@ -982,7 +1082,10 @@ function wzRead(){const p=WZ,q=n=>[...document.querySelectorAll(`input[name=${n}
  if(wzStep==3){p.gymDays=q('w_gd').map(Number);p.rockDays=q('w_rd').map(Number);p.equip=Object.fromEntries(q('w_eq').map(k=>[k,true]))}}
 
 function vPerfil(){if(needsWizard())return vWizard();const p=P,eq=p.equip||{},f=F(p);
- let h=`<form id="pf"><div class="card"><h3>Tus datos</h3><div class="g2">
+ let h=`<div class="card fotoc"><div class="fotor">${avHTML(p,96)}<div><h3>Tu foto</h3><p class="note">Solo la ves tú y tu entrenador.</p>
+ <input id="avF" type="file" accept="image/*" class="vh"><label class="btn fbtn" for="avF">${p.foto?'Cambiar foto':'Añadir foto'}</label>
+ ${p.foto?'<button type="button" class="link" id="avX">Quitar foto</button>':''}</div></div></div>`;
+ h+=`<form id="pf"><div class="card"><h3>Tus datos</h3><div class="g2">
  <div><label for="f_n">Nombre</label><input id="f_n" required value="${esc(p.nombre)}"></div>
  <div><label for="f_a">Apellidos</label><input id="f_a" value="${esc(p.apellidos)}"></div>
  <div><label for="f_e">Edad</label><input id="f_e" type="number" inputmode="numeric" min="5" max="95" required value="${esc(p.edad)}"></div>
@@ -1000,15 +1103,41 @@ function vPerfil(){if(needsWizard())return vWizard();const p=P,eq=p.equip||{},f=
  return h}
 
 function vAdmin(){if(!isAdmin)return'<div class="card"><p>Solo el administrador puede ver esta sección.</p></div>';
- let h=`<div class="card"><h3>${all.length} ${all.length==1?'escalador':'escaladores'}</h3><label for="aq">Buscar</label><input id="aq" type="search" placeholder="Nombre, correo o grado"></div>`;
- for(const [id,p] of all){const f=F(p),L=(p.logs||[]).slice(-5),pain=L.filter(l=>l.p).length,S=stats(p);
-  h+=`<div class="card arow" data-s="${esc((p.nombre+' '+(p.apellidos||'')+' '+p.email+' '+p.grado).toLowerCase())}"><h3>${esc(p.nombre+' '+(p.apellidos||''))}</h3><p class="note">${esc(p.email)} · ${esc(p.edad)} años · ${esc(p.grado)} · ${esc(LV[f.lvl])}</p>
+ const TYK=['tec','fue','pot','res','gen','mov','des','roca'];
+ let h=`<div class="card"><h3>Dar de alta un escalador</h3><form id="nu"><div class="g2"><div><label for="nu_n">Nombre</label><input id="nu_n" required maxlength="60"></div>
+ <div><label for="nu_e">Correo</label><input id="nu_e" type="email" required autocomplete="off"></div></div>
+ <label for="nu_p">Contraseña inicial (mínimo 8)</label><input id="nu_p" type="text" minlength="8" required autocomplete="new-password">
+ <p class="note" style="margin-top:6px">Dásela al escalador; luego puede cambiarla con «He olvidado la contraseña».</p><button style="margin-top:10px">Dar de alta</button></form></div>
+ <div class="card"><h3>${all.length} ${all.length==1?'escalador':'escaladores'}</h3>${AUerr?`<p class="msg bad">No se pudo leer el estado de las cuentas: ${esc(AUerr)}</p>`:''}<label for="aq">Buscar</label><input id="aq" type="search" placeholder="Nombre, correo o grado"></div>`;
+ for(const [id,p] of all){const f=F(p),L=(p.logs||[]).slice(-8).reverse(),pain=L.filter(l=>l.p).length,S=stats(p),A=p.admin||{},au=AU[id]||{},off=au.banned_until&&new Date(au.banned_until)>new Date(),me=id==uid;
+  const I=(a,extra='')=>`data-a="${a}" data-id="${esc(id)}" ${extra}`;
+  h+=`<div class="card arow${off?' off':''}" data-s="${esc((p.nombre+' '+(p.apellidos||'')+' '+(p.email||au.email||'')+' '+p.grado).toLowerCase())}">
+  <div class="fotor">${avHTML(p,56)}<div><h3>${esc((p.nombre||'Sin nombre')+' '+(p.apellidos||''))}</h3><p class="note">${esc(p.email||au.email||'')} · ${off?'<b class="warn">De baja</b>':'Activo'}${au.last_sign_in_at?' · último acceso '+esc(new Date(au.last_sign_in_at).toLocaleDateString('es-ES')):''}</p></div></div>
   <p style="margin-top:8px"><b>Avance:</b> semana ${S.cw.pc} % · mesociclo ${S.cm.pc} % · temporada ${S.macro} %</p>
-  <p><b>Últimas:</b> ${L.map(l=>esc(RL[l.r])).join(', ')||'ninguna'}${pain?` <span class="warn">· ${pain} con molestias</span>`:''}</p>
-  <div class="g2"><div><label>Fase</label><select data-a="fase" data-id="${esc(id)}">${['auto','base','fuerza','potencia','descarga'].map(x=>`<option value="${x}" ${((p.admin||{}).fase||'auto')==x?'selected':''}>${x=='auto'?'Automática':esc(PH[x][0])}</option>`).join('')}</select></div>
-  <div><label>Volumen (1 = 100 %)</label><input data-a="vf" data-id="${esc(id)}" type="number" min="0.5" max="1.3" step="0.05" value="${esc((p.admin||{}).vf)}"></div></div>
-  <label>Nota para el escalador</label><textarea data-a="nota" data-id="${esc(id)}" rows="2">${esc((p.admin||{}).nota)}</textarea>
-  <button data-save="${esc(id)}" style="margin-top:10px">Guardar</button></div>`}
+  <p><b>Últimas:</b> ${L.slice(0,5).map(l=>esc(RL[l.r])).join(', ')||'ninguna'}${pain?` <span class="warn">· ${pain} con molestias</span>`:''}</p>
+  <details class="adet"><summary>Datos del escalador</summary><table class="kv"><tbody>
+   <tr><th>Edad</th><td>${esc(p.edad||'—')}</td></tr><tr><th>Años escalando</th><td>${esc(p.anos||'—')}</td></tr><tr><th>Grado</th><td>${esc(p.grado)} · ${esc(LV[f.lvl])}</td></tr>
+   <tr><th>Rocódromo</th><td>${(p.gymDays||[]).map(d=>DN[d]).join(', ')||'—'}</td></tr><tr><th>Roca</th><td>${(p.rockDays||[]).map(d=>DN[d]).join(', ')||'—'}</td></tr>
+   <tr><th>Material</th><td>${esc(Object.keys(p.equip||{}).filter(k=>p.equip[k]).join(', ')||'—')}</td></tr>
+   <tr><th>Temporada</th><td>desde el ${esc(p.inicio||'—')} · semana ${S.w%12+1}</td></tr>
+   <tr><th>Multipresa / campus</th><td>${f.fingers?'sí':'no'} / ${f.campus?'sí':'no'}${p.hang&&p.hang.kg?' · lastre '+esc(fmtKg(p.hang.kg)):''}</td></tr></tbody></table></details>
+  <details class="adet"><summary>Dificultad y tiempo de los ejercicios</summary>
+   <div class="g2"><div><label>Fase</label><select ${I('fase')}>${['auto','base','fuerza','potencia','descarga'].map(x=>`<option value="${x}" ${(A.fase||'auto')==x?'selected':''}>${x=='auto'?'Automática':esc(PH[x][0])}</option>`).join('')}</select></div>
+   <div><label>Volumen general (%)</label><input ${I('vf')} type="number" min="50" max="150" step="5" value="${A.vf?Math.round(+A.vf*100):100}"></div></div>
+   <p class="note" style="margin-top:8px">Por tipo de sesión: el porcentaje cambia series, repeticiones y minutos; la dificultad sube o baja los grados propuestos.</p>
+   <table class="tvt"><thead><tr><th>Sesión</th><th>Volumen y tiempo (%)</th><th>Dificultad (grados)</th></tr></thead><tbody>${TYK.map(t=>{const tv=(A.tv||{})[t]||{};return`<tr><td>${esc(TY[t][0])}</td>
+    <td><input ${I('tvv','data-t="'+t+'"')} type="number" min="50" max="150" step="5" value="${tv.v||100}" aria-label="Volumen de ${esc(TY[t][0])} en %"></td>
+    <td><select ${I('tvg','data-t="'+t+'"')} aria-label="Dificultad de ${esc(TY[t][0])}">${[-3,-2,-1,0,1,2,3].map(g=>`<option value="${g}" ${(+tv.g||0)==g?'selected':''}>${g>0?'+':''}${g}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table>
+   <label>Nota general para el escalador</label><textarea ${I('nota')} rows="2">${esc(A.nota)}</textarea>
+   <button data-save="${esc(id)}" style="margin-top:10px">Guardar ajustes</button></details>
+  <details class="adet"><summary>Sesiones y comentarios</summary>
+   ${L.length?L.map(l=>`<div class="hist"><span>${esc(+l.d.slice(8)+'/'+(+l.d.slice(5,7)))}</span><span><b>${esc((TY[l.t]||['?'])[0])}</b> · ${esc(RL[l.r]||'')}${l.p?` <span class="warn">· ${esc(l.p)}</span>`:''}${l.c?`<br><span class="note">«${esc(l.c)}»</span>`:''}</span><button class="sec" data-cfor="${esc(id)}" data-cd="${esc(l.d)}" style="min-height:40px;padding:6px 12px;font-size:14px">Comentar</button></div>`).join(''):'<p class="mute">Aún no ha valorado sesiones.</p>'}
+   ${(A.com||[]).length?`<h4 style="margin:14px 0 4px">Tus comentarios</h4>`+(A.com||[]).slice().sort((a,b)=>a.d<b.d?1:-1).map((c,k)=>`<div class="hist"><span>${esc(+c.d.slice(8)+'/'+(+c.d.slice(5,7)))}</span><span>${esc(c.txt||'')}${+c.v&&+c.v!=100?` <span class="chip">${+c.v} %</span>`:''}</span><button class="sec" data-cdel="${esc(id)}" data-ck="${esc(c.id)}" style="min-height:40px;padding:6px 12px;font-size:14px">Borrar</button></div>`).join(''):''}
+   <div class="g2"><div><label>Fecha de la sesión</label><input ${I('cd')} type="date" value="${esc(today())}"></div><div><label>Volumen de esa sesión (%)</label><input ${I('cv')} type="number" min="50" max="150" step="5" value="100"></div></div>
+   <label>Comentario (ánimo o cambios)</label><textarea ${I('ct')} rows="2" maxlength="500"></textarea>
+   <button data-cadd="${esc(id)}" style="margin-top:10px">Añadir comentario</button></details>
+  ${me?'':`<div class="arow-b">${off?`<button class="sec" data-ust="enable" data-id="${esc(id)}">Dar de alta de nuevo</button>`:`<button class="sec" data-ust="disable" data-id="${esc(id)}">Dar de baja</button>`}<button class="danger" data-ust="delete" data-id="${esc(id)}">Borrar cuenta</button></div>`}
+  </div>`}
  return h}
 
 function vLogin(){const holds=['var(--ayuda)','var(--work)','var(--plan)','var(--prog)','var(--perfil)'].map((c,i)=>`<i style="background:${c};transform:rotate(${i*37}deg)"></i>`).join('');
@@ -1041,7 +1170,7 @@ function render(){let v=(location.hash||'#hoy').slice(1);if(!VT[v])v='hoy';
  $('top').hidden=false;document.body.dataset.v=v;const wz=needsWizard();$('nav').hidden=wz;
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+v));
  $('vt').textContent=wz?'Bienvenida':VT[v];$('sub').textContent=P&&P.nombre?(wz?'Tres pasos y empiezas':'Hola, '+P.nombre+' · '+P.grado+' · '+LV[F(P).lvl]):'';
- const app=$('app');app.innerHTML=v=='fuentes'?vFuentes():v=='ayuda'?vAyuda():v=='progreso'?(wz?vWizard():vProg()):v=='semana'?vSemana():v=='historial'?vHist():v=='perfil'?vPerfil():v=='admin'?vAdmin():vHoy();drawTimer();if(v=='progreso'&&!wz)mountCharts()}
+ const app=$('app');app.innerHTML=v=='fuentes'?vFuentes():v=='ayuda'?vAyuda():v=='progreso'?(wz?vWizard():vProg()):v=='semana'?vSemana():v=='historial'?vHist():v=='perfil'?vPerfil():v=='admin'?vAdmin():vHoy();drawTimer();if(v=='progreso'&&!wz)mountCharts();hydrateAv()}
 
 $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='tStart'||b.id=='tGoW'){const n=b.id=='tStart'?1:+$('tWk').value;P.inicio=addD(monday(today()),-(n-1)*7);save();toast(n==1?'Empiezas la temporada esta semana':'Continúas en la semana '+n);render();return}
@@ -1058,9 +1187,14 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id=='forgot'){const em=$('le').value.trim();if(!em){authMsg='!Escribe tu correo arriba y vuelve a pulsar.';render();return}sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(({error})=>{authMsg=error?'!'+error.message:'Te hemos enviado un correo para cambiar la contraseña.';render()})}
  else if(b.id=='rst'){P.adapt={};save();toast('Adaptación reiniciada');render()}
  else if(b.dataset.save)adminSave(b.dataset.save);
+ else if(b.dataset.cadd)adminCom(b.dataset.cadd,true);
+ else if(b.dataset.cdel)adminCom(b.dataset.cdel,false,b.dataset.ck);
+ else if(b.dataset.cfor){const id=b.dataset.cfor,q=a=>document.querySelector(`[data-a=${a}][data-id="${CSS.escape(id)}"]`);q('cd').value=b.dataset.cd;q('ct').focus()}
+ else if(b.dataset.ust)userState(b.dataset.id,b.dataset.ust);
+ else if(b.id=='avX')delFoto();
  else if(b.dataset.vig){const w=b.nextElementSibling;if(w.hidden&&!w.innerHTML)w.innerHTML=vigHTML(b.dataset.vig);w.hidden=!w.hidden;b.textContent=w.hidden?(b.closest('.libi')?'Ver dibujos paso a paso':'Ver dibujos'):'Ocultar dibujos'}
  else if(b.dataset.c!=null&&b.closest('#qcat')){document.querySelectorAll('#qcat button').forEach(x=>x.classList.toggle('on',x==b));filtLib()}});
-$('app').addEventListener('change',e=>{const t=e.target;
+$('app').addEventListener('change',e=>{const t=e.target;if(t.id=='avF'){upFoto(t.files[0]);t.value='';return}
  if(t.dataset.chk){const c=lsGet('pp_chk_'+sel,{});if(t.checked)c[t.dataset.chk]=1;else delete c[t.dataset.chk];lsSet('pp_chk_'+sel,c);t.closest('.exc').classList.toggle('done',t.checked)}
  else if(t.name=='prep'){setPrep(+t.value);toast('Preparación: '+t.value+' s')}
  else if(t.name=='tema')chTema(t.value)});
@@ -1069,7 +1203,7 @@ $('temaM').addEventListener('change',e=>{if(e.target.name=='tema')chTema(e.targe
 document.addEventListener('keydown',e=>{if(e.key=='Escape')$('temaM').classList.remove('on')});
 $('app').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.acc')){const o=lsGet('pp_open',{});o[d.dataset.k]=d.open;lsSet('pp_open',o)}},true);
 $('app').addEventListener('input',e=>{if(e.target.id=='q')filtLib();if(e.target.id=='aq'){const q=e.target.value.toLowerCase().trim();document.querySelectorAll('.arow').forEach(r=>r.hidden=!r.dataset.s.includes(q))}});
-$('app').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;if(id=='lf')return doAuth();if(id=='rf')return doNewPass();
+$('app').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;if(id=='lf')return doAuth();if(id=='nu')return newUser();if(id=='rf')return doNewPass();
  if(id=='wz'){wzRead();if(wzStep<3){wzStep++;render();scrollTo(0,0);return}P=Object.assign(P||blank(),WZ);if(!P.inicio)P.inicio=monday(today());WZ=null;wzStep=1;save();toast('¡Listo! Este es tu plan de hoy');location.hash='hoy';render();return}
  const q=s=>[...document.querySelectorAll(`input[name=${s}]:checked`)].map(x=>x.value);
  const n=P;n.nombre=$('f_n').value.trim();n.apellidos=$('f_a').value.trim();n.edad=$('f_e').value;n.anos=$('f_y').value;n.grado=$('f_g').value;n.inicio=$('f_i').value||monday(today());
@@ -1079,13 +1213,31 @@ let rv=null;
 function openRate(){rv=null;$('rateOk').disabled=true;$('pain').value='';$('cmt').value='';document.querySelectorAll('#rateB button').forEach(x=>x.classList.remove('on'));$('rateM').classList.add('on')}
 $('rateB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rv=b.dataset.v;document.querySelectorAll('#rateB button').forEach(x=>x.classList.toggle('on',x==b));$('rateOk').disabled=false});
 $('rateNo').onclick=()=>$('rateM').classList.remove('on');
-$('rateOk').onclick=()=>{const t=cur.t,pain=$('pain').value;P.logs=(P.logs||[]).filter(l=>l.d!=sel);P.logs.push({d:sel,t,r:rv,w:weekN(P,sel),v:Math.round(vol(P,t,weekN(P,sel))*100),p:pain,c:$('cmt').value.trim().slice(0,300)});P.logs.sort((a,b)=>a.d<b.d?-1:1);P.logs=P.logs.slice(-150);
+$('rateOk').onclick=()=>{const t=cur.t,pain=$('pain').value;P.logs=(P.logs||[]).filter(l=>l.d!=sel);P.logs.push({d:sel,t,r:rv,w:weekN(P,sel),v:Math.round(vol(P,t,weekN(P,sel),sel)*100),p:pain,c:$('cmt').value.trim().slice(0,300)});P.logs.sort((a,b)=>a.d<b.d?-1:1);P.logs=P.logs.slice(-150);
  hangProg(P,cur,+rv);adaptAfter(P,t,+rv);if(pain=='dedos'){P.fingerRestUntil=addD(today(),7)}
  save();$('rateM').classList.remove('on');toast(pain=='dedos'?'Guardado. 7 días sin trabajo específico de dedos.':'¡Sesión guardada! Las próximas se ajustan.');render()};
 
-async function adminSave(id){const g=a=>document.querySelector(`[data-a=${a}][data-id="${CSS.escape(id)}"]`).value;
- const adm={fase:g('fase'),vf:g('vf'),nota:g('nota').slice(0,600)};const {error}=await sb.rpc('set_admin_fields',{uid:id,adm});
- if(error)toast('No se pudo guardar: '+error.message);else{toast('Guardado');if(id==uid)P.admin=adm;loadAll()}}
+const admOf=id=>JSON.parse(JSON.stringify((all.find(x=>x[0]==id)||[0,{}])[1].admin||{}));
+const clampN=(v,a,b,d)=>{v=+v;return isFinite(v)&&v?Math.max(a,Math.min(b,v)):d};
+async function putAdm(id,adm,msg){const {error}=await sb.rpc('set_admin_fields',{uid:id,adm});if(error){toast('No se pudo guardar: '+error.message);return false}
+ toast(msg||'Guardado');if(id==uid)P.admin=adm;await loadAll();return true}
+async function adminSave(id){const q=(a,t)=>document.querySelector(`[data-a=${a}][data-id="${CSS.escape(id)}"]${t?`[data-t=${t}]`:''}`);const adm=admOf(id);
+ adm.fase=q('fase').value;const vf=clampN(q('vf').value,50,150,100);adm.vf=vf==100?'':String(vf/100);adm.nota=q('nota').value.slice(0,600);
+ adm.tv={};['tec','fue','pot','res','gen','mov','des','roca'].forEach(t=>{const v=clampN(q('tvv',t).value,50,150,100),g=+q('tvg',t).value||0;if(v!=100||g)adm.tv[t]={v,g}});
+ const open=[...document.querySelectorAll('.arow details[open]')].map(d=>d.closest('.arow').dataset.s+'|'+d.querySelector('summary').textContent);
+ await putAdm(id,adm,'Ajustes guardados');reopen(open)}
+function reopen(keys){document.querySelectorAll('.arow details').forEach(d=>{if(keys.includes(d.closest('.arow').dataset.s+'|'+d.querySelector('summary').textContent))d.open=true})}
+async function adminCom(id,add,ck){const adm=admOf(id);adm.com=adm.com||[];const open=[...document.querySelectorAll('.arow details[open]')].map(d=>d.closest('.arow').dataset.s+'|'+d.querySelector('summary').textContent);
+ if(add){const q=a=>document.querySelector(`[data-a=${a}][data-id="${CSS.escape(id)}"]`);const d=q('cd').value,txt=q('ct').value.trim().slice(0,500),v=clampN(q('cv').value,50,150,100);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('Elige la fecha de la sesión');return}if(!txt&&v==100){toast('Escribe un comentario o cambia el volumen');return}
+  adm.com=adm.com.filter(c=>c.d!=d||c.txt!=txt);adm.com.push({id:String(Date.now()),d,txt,v:v==100?'':v,at:new Date().toISOString()});adm.com=adm.com.slice(-200)}
+ else adm.com=adm.com.filter(c=>c.id!=ck);
+ await putAdm(id,adm,add?'Comentario añadido':'Comentario borrado');reopen(open)}
+async function userState(id,act){const p=(all.find(x=>x[0]==id)||[0,{}])[1],n=(p.nombre||p.email||'este escalador');
+ const ask={disable:`¿Dar de baja a ${n}? No podrá entrar hasta que lo des de alta de nuevo. Sus datos se conservan.`,enable:`¿Dar de alta de nuevo a ${n}?`,delete:`¿Borrar definitivamente la cuenta de ${n}? Se eliminan su perfil, sus sesiones y su foto, y no se puede deshacer.`}[act];
+ if(!confirm(ask))return;try{await fnAdmin({action:act,id});toast(act=='delete'?'Cuenta borrada':act=='disable'?'Dado de baja':'Dado de alta');await loadAll()}catch(e){toast('No se pudo: '+e.message)}}
+async function newUser(){const nombre=$('nu_n').value.trim(),email=$('nu_e').value.trim(),password=$('nu_p').value;
+ try{await fnAdmin({action:'create',nombre,email,password});toast('Alta hecha: '+email);await loadAll()}catch(e){toast('No se pudo dar de alta: '+e.message)}}
 
 window.addEventListener('hashchange',()=>{if(location.hash=='#admin')loadAll();render();scrollTo(0,0)});
 render();

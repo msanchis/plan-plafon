@@ -73,3 +73,23 @@ grant execute on function public.set_admin_fields(uuid, jsonb) to authenticated;
 -- DESPUÉS de crear tu cuenta en la app, conviértete en administrador
 -- (cambia el correo por el tuyo y ejecuta solo esta línea):
 -- insert into public.admins (user_id) select id from auth.users where email = 'tu-correo@ejemplo.com';
+
+-- Fotos de perfil: bucket privado. Cada escalador sube y borra la suya; el administrador puede verlas.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars','avatars', false, 1048576, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public=false, file_size_limit=excluded.file_size_limit, allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists "foto: ver la propia o admin" on storage.objects;
+create policy "foto: ver la propia o admin" on storage.objects for select to authenticated
+  using (bucket_id='avatars' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+drop policy if exists "foto: subir la propia" on storage.objects;
+create policy "foto: subir la propia" on storage.objects for insert to authenticated
+  with check (bucket_id='avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "foto: cambiar la propia" on storage.objects;
+create policy "foto: cambiar la propia" on storage.objects for update to authenticated
+  using (bucket_id='avatars' and (storage.foldername(name))[1] = auth.uid()::text)
+  with check (bucket_id='avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "foto: borrar la propia" on storage.objects;
+create policy "foto: borrar la propia" on storage.objects for delete to authenticated
+  using (bucket_id='avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Alta y baja de escaladores: función «admin-users» (supabase/functions/admin-users/index.ts).
